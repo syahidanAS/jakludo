@@ -6,6 +6,9 @@ import { useItemCatalogState } from './items';
 import { sound } from './sound';
 import { storage } from './storage';
 
+// Nama parameter skill skin di form admin
+const SKIN_SKILL_PARAM_LABELS = { charges: 'Kesempatan awal', max: 'Maksimal' };
+
 function formatIdr(value) {
   return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
 }
@@ -901,7 +904,8 @@ export default function ShopModal({
     assetKey: 'classic_gold',
     accentColor: '#38bdf8',
     sortOrder: 8,
-    isActive: true
+    isActive: true,
+    skills: []
   });
   const [adminAdjustForm, setAdminAdjustForm] = useState({
     userId: '',
@@ -1635,7 +1639,8 @@ export default function ShopModal({
           assetKey: adminSkinForm.assetKey,
           accentColor: adminSkinForm.accentColor,
           sortOrder: Number(adminSkinForm.sortOrder || 10),
-          isActive: Boolean(adminSkinForm.isActive)
+          isActive: Boolean(adminSkinForm.isActive),
+          skills: adminSkinForm.skills || []
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -2784,13 +2789,51 @@ export default function ShopModal({
                     <span>Aktif di Shop</span>
                   </label>
                 </div>
+                <fieldset className="admin-skin-skills">
+                  <legend>Skill Skin</legend>
+                  {(adminOverview?.skinSkillCatalog || []).map(def => {
+                    const current = (adminSkinForm.skills || []).find(k => k.id === def.id);
+                    const toggle = checked =>
+                      setAdminSkinForm(f => {
+                        const others = (f.skills || []).filter(k => k.id !== def.id);
+                        return { ...f, skills: checked ? [...others, { id: def.id, ...def.defaults }] : others };
+                      });
+                    const setParam = (key, value) =>
+                      setAdminSkinForm(f => ({
+                        ...f,
+                        skills: (f.skills || []).map(k => (k.id === def.id ? { ...k, [key]: value === '' ? '' : Number(value) } : k))
+                      }));
+                    return (
+                      <div key={def.id} className="admin-skin-skill">
+                        <label className="admin-checkbox-label">
+                          <input type="checkbox" checked={Boolean(current)} onChange={e => toggle(e.target.checked)} />
+                          <span>{def.icon} {def.label}</span>
+                        </label>
+                        {current &&
+                          Object.keys(def.defaults).map(key => (
+                            <label key={key} className="admin-skin-skill__param">
+                              <span>{SKIN_SKILL_PARAM_LABELS[key] || key}</span>
+                              <input
+                                type="number"
+                                className="input"
+                                min={key === 'charges' ? 0 : 1}
+                                max={5}
+                                value={current[key] ?? ''}
+                                onChange={e => setParam(key, e.target.value)}
+                              />
+                            </label>
+                          ))}
+                      </div>
+                    );
+                  })}
+                </fieldset>
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn--primary">Simpan Skin</button>
                   {adminSkinForm.id && (
                     <button
                       type="button"
                       className="btn btn--ghost"
-                      onClick={() => setAdminSkinForm({ id: '', name: '', description: '', priceDiamonds: 25, rarity: 'Rare', assetKey: 'classic_gold', accentColor: '#38bdf8', sortOrder: 8, isActive: true })}
+                      onClick={() => setAdminSkinForm({ id: '', name: '', description: '', priceDiamonds: 25, rarity: 'Rare', assetKey: 'classic_gold', accentColor: '#38bdf8', sortOrder: 8, isActive: true, skills: [] })}
                     >
                       Mode Tambah Baru
                     </button>

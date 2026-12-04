@@ -1,7 +1,8 @@
 // State room di memori: broadcast ke klien, snapshot ke SQLite, dan siklus hidup room.
 const db = require('../db');
 const inventory = require('./inventory');
-const { publicSkinShield, publicSkinInvisible, isSkinInvisibleActive, isPlayerInvisibleTo } = require('./skinSkills');
+const { publicSkinSkills, isSkinInvisibleActive, isPlayerInvisibleTo, migrateLegacyPlayerSkills, isSkinRadarActive } = require('./skinSkills');
+const { computeRadar } = require('./radar');
 const social = require('../social/store');
 const adminSpectator = require('../admin/spectator');
 const { getMovablePawns, getBlackHoles, sortPlayersByColorOrder } = require('./rules');
@@ -37,6 +38,12 @@ function roomTimeout(room, fn, ms) {
 // DATA UNTUK KLIEN
 // ==========================================
 
+// Data skin untuk tampilan saja; daftar skill tidak dikirim karena statusnya sudah ada di skinSkills
+function publicEquippedSkin(skin) {
+  if (!skin) return null;
+  return { id: skin.id, name: skin.name, rarity: skin.rarity, assetKey: skin.assetKey, accentColor: skin.accentColor };
+}
+
 function publicPlayer(p, room, { includeBotFlag = false } = {}) {
   // sessionId adalah rahasia reconnect; catatan dadu tidak dikirim agar lemparan tidak bisa dihitung;
   // stok item dikirim dalam bentuk ringkasan; bot organik disamarkan bagi klien pemain
@@ -45,20 +52,16 @@ function publicPlayer(p, room, { includeBotFlag = false } = {}) {
     items,
     diceStats,
     organicBot,
-    skinShieldCharges,
-    skinShieldEnabled,
-    skinInvisibleCharges,
-    skinInvisibleEnabled,
-    skinInvisibleActive,
+    skinSkills,
+    equippedSkin,
     ...rest
   } = p;
   const isBot = includeBotFlag ? Boolean(p.isBot) : (organicBot ? false : Boolean(p.isBot));
   return {
     ...rest,
     isBot,
-    equippedSkin: p.equippedSkin || null,
-    skinShield: publicSkinShield(p, room),
-    skinInvisible: publicSkinInvisible(p, room),
+    equippedSkin: publicEquippedSkin(equippedSkin),
+    skinSkills: publicSkinSkills(p, room),
     items: inventory.publicItems(p, room)
   };
 }
@@ -169,6 +172,12 @@ function emitRoom(room) {
       }
     }
   }
+  // Hasil Radar Ancaman hanya untuk pemiliknya, dihitung ulang tiap perubahan state selama radar aktif
+  if (room.started && !room.winner) {
+    for (const p of room.players) {
+      if (isSkinRadarActive(p) && !p.isBot) io.to(p.id).emit('skin:radar', computeRadar(room, p));
+    }
+  }
   if (adminSpectator.hasWatchers('ludo', room.code)) {
     adminSpectator.notifyState('ludo', room.code, {
       ...publicRoom(room, { includeBotFlag: true, revealInvisible: true }),
@@ -273,6 +282,7 @@ function restoreRooms({ onResume }) {
     const activeTurnId = room.started ? room.players[room.turn]?.id : null;
     for (const p of room.players) {
       inventory.normalizeLegacy(p);
+      migrateLegacyPlayerSkills(p);
       if (!p.isBot) {
         p.connected = false;
         p.disconnectedAt = now;

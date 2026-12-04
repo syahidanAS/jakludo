@@ -1076,3 +1076,106 @@
   font-size: 0.7rem;
   color: var(--text-2);
 }
+
+/* Radar Ancaman (skill Hint): peluang bidak dimakan dari dadu sebenarnya lawan */
+.skin-radar-box {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 2px solid #0ea5e9;
+  box-shadow: inset 0 0 0 999px rgba(14, 165, 233, 0.06);
+}
+
+.skin-radar-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.skin-radar-box__title {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: #0369a1;
+}
+
+:root[data-theme='dark'] .skin-radar-box__title {
+  color: #7dd3fc;
+}
+
+.skin-radar-box__pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.skin-radar-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(14, 165, 233, 0.5);
+}
+
+.skin-radar-pip.is-charged {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.6);
+}
+
+.skin-radar-box__count {
+  margin-left: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+.skin-radar-box__actions,
+.skin-radar-box__result {
+  display: grid;
+  gap: 6px;
+}
+
+.skin-radar-box__sub,
+.skin-radar-box__label {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.skin-radar-box__label {
+  font-weight: 700;
+}
+
+.skin-radar-list {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skin-radar-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+}
+
+.skin-radar-row.is-safe {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.skin-radar-row.is-low {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.skin-radar-row.is-high {
+  background: var(--danger-soft);
+  color: var(--danger);
+}

@@ -290,6 +290,18 @@ function rankPlayers(room, winnerId) {
 // DADU SEIMBANG (lihat riset "Dadu Seimbang JakLudo")
 // ==========================================
 
+// Catatan lemparan per pemain untuk dadu seimbang (tidak dikirim ke klien)
+function newDiceStats() {
+  return {
+    counts: [0, 0, 0, 0, 0, 0],
+    total: 0,
+    captureStreak: 0,
+    lowRollStreak: 0,
+    stuckBaseStreak: 0,
+    blackHoleGrace: 0
+  };
+}
+
 // Angka dadu (1-6) yang membuat salah satu bidak pemain memakan bidak lawan
 function captureFaces(room, player) {
   const colorIdx = COLORS.indexOf(player.color);
@@ -431,6 +443,7 @@ module.exports = {
   rankPlayers,
   captureFaces,
   forcedBlackHoleFaces,
+  newDiceStats,
   diceWeights,
   rollWeighted,
   isPawnIndex

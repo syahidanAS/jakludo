@@ -8,6 +8,7 @@ const social = require('../social/store');
 const { nextFreeColor, sortPlayersByColorOrder } = require('./rules');
 const { MAX_PLAYERS, BOT_NAMES, MATCHMAKING_TIMEOUT_MS } = require('./config');
 const { createOrganicBotPlayer } = require('./organicBots');
+const { expireSkinInvisible } = require('./skinSkills');
 
 const { rooms, addHistory, emitRoom } = store;
 
@@ -471,7 +472,7 @@ function handleDeparture(socket, r, { intentional }) {
   if (intentional) {
     const wasActive = !departing.isOut;
     departing.isOut = true;
-    departing.skinInvisibleActive = false;
+    expireSkinInvisible(departing);
     departing.left = true;
     addHistory(
       r,

@@ -29,6 +29,7 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
   const [reactions, setReactions] = useState([]);
   const [memberNotice, setMemberNotice] = useState(null);
   const [itemNotice, setItemNotice] = useState(null);
+  const [radarResult, setRadarResult] = useState(null); // hasil Radar Ancaman (skill Hint), hanya untuk diri sendiri
   // Item aktif yang sedang menunggu pemain memilih target (id item), null jika tidak ada
   const [itemTargeting, setItemTargeting] = useState(null);
 
@@ -140,6 +141,8 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
         chatToastTimer.current = setTimeout(() => setChatToast(null), 4200);
       },
 
+      'skin:radar': result => setRadarResult(result || null),
+
       'room:reaction': reaction => {
         setReactions(prev => [...prev.slice(-8), reaction]);
         setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 2600);
@@ -202,6 +205,7 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
       universalShield: () => sound.playUniversalShield(),
       skinAntiElimination: () => sound.playUniversalShield(),
       skinInvisible: () => sound.playUniversalShield(),
+      skinRadar: () => sound.playUniversalShield(),
       blackholeShield: () => sound.playBlackholeShield()
     };
     (itemSounds[event.itemId] || (() => sound.playJoinNotification()))();
@@ -217,6 +221,12 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
   // ---------- Turunan state ----------
 
   const me = room?.players?.find(p => p.id === playerId) || null;
+  const radarActive = Boolean(me?.skinSkills?.hint?.active);
+  // Radar berakhir bersama gilirannya: hasil lama dibuang agar aktivasi berikutnya tidak menampilkan data basi
+  useEffect(() => {
+    if (!radarActive) setRadarResult(null);
+  }, [radarActive]);
+  const radar = radarActive ? radarResult : null;
   const currentTurnPlayer = room?.players?.[room.turn] || null;
   const isTurn = !me?.isOut && !!currentTurnPlayer && currentTurnPlayer.id === playerId;
   const canAct = isTurn && room?.dice === null && !room?.rolling && !room?.animatingMove && !room?.pendingShield;
@@ -371,6 +381,7 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
     setItemTargeting,
     useItem: itemId => socket.emit('game:use_item', { itemId }),
     useSkinInvisible: () => emitWithClick('game:use_skin_skill', { skill: 'invisible' }),
+    useSkinRadar: () => emitWithClick('game:use_skin_skill', { skill: 'hint' }),
     decideShield: use => emitWithClick('game:shield_decision', { use }),
     sendReaction: emoji => emitWithClick('game:reaction', { emoji }),
     sendChat: (text, replyTo = null) => {
@@ -409,6 +420,7 @@ export function useGameRoom({ authToken, currentUser, onUpdateUser, onNeedLogin 
     memberNotice,
     itemNotice,
     itemTargeting,
+    radar,
     actions
   };
 }

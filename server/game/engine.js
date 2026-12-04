@@ -6,23 +6,25 @@ const inventory = require('./inventory');
 const store = require('./store');
 const social = require('../social/store');
 const {
-  MAX_SKIN_SHIELD_CHARGES,
   SKIN_ANTI_ELIMINATION_ID,
-  MAX_SKIN_INVISIBLE_CHARGES,
   SKIN_INVISIBLE_ID,
-  resolveSkinKey,
-  skinDisplayName,
+  SKIN_RADAR_ID,
   canUseSkinAntiElimination,
-  hasInvisibleSkin,
   isSkinInvisibleActive,
   canUseSkinInvisible,
-  initPlayerSkinSkill,
-  clearPlayerSkinSkill,
+  initPlayerSkinSkills,
+  clearPlayerSkinSkills,
   rechargeSkinAntiElimination,
   consumeSkinAntiElimination,
   consumeSkinInvisible,
-  expireSkinInvisible
+  expireSkinInvisible,
+  canUseSkinRadar,
+  consumeSkinRadar,
+  expireSkinRadar
 } = require('./skinSkills');
+
+const skinKeyOf = skin => skin?.assetKey || skin?.id || '';
+const skinNameOf = skin => skin?.name || 'Skin';
 const {
   COLORS,
   FINISH,
@@ -35,6 +37,7 @@ const {
   getBlackHoles,
   relocateBlackHoles,
   isPawnProtected,
+  newDiceStats,
   diceWeights,
   rollWeighted,
   isPawnIndex
@@ -45,14 +48,6 @@ const { addHistory, emitRoom, roomTimeout, clearRoomTimers } = store;
 const eventId = () => Date.now() + Math.random();
 // Sumber acak kriptografis [0, 1) untuk dadu
 const secureRandom = () => crypto.randomInt(2 ** 47) / 2 ** 47;
-const newDiceStats = () => ({
-  counts: [0, 0, 0, 0, 0, 0],
-  total: 0,
-  captureStreak: 0,
-  lowRollStreak: 0,
-  stuckBaseStreak: 0,
-  blackHoleGrace: 0
-});
 
 // ==========================================
 // MULAI & SELESAI
@@ -66,7 +61,7 @@ function resetPlayerForGame(p) {
   p.diceStats = newDiceStats();
   inventory.resetForMatch(p);
   if (p.userId) inventory.loadOwned(p, db.getUserItems(p.userId));
-  initPlayerSkinSkill(p);
+  initPlayerSkinSkills(p);
 }
 
 function startGame(r) {
@@ -122,7 +117,7 @@ function declareWinner(room, winnerPlayer, { endReason = null } = {}) {
   room.matchResult = { ranking, awards };
   room.players.forEach(p => {
     p.isLudoKing = db.checkIsLudoKing(p.userId);
-    clearPlayerSkinSkill(p);
+    clearPlayerSkinSkills(p);
   });
   store.getIo().emit('leaderboard:update', db.getLeaderboard());
   if (room.groupId) {
@@ -147,6 +142,9 @@ function advanceTurn(room) {
     if (activePlayers.length === 1) declareWinner(room, activePlayers[0]);
     return;
   }
+
+  // Radar Ancaman hanya berlaku selama giliran pemiliknya
+  expireSkinRadar(room.players[room.turn]);
 
   let next = (room.turn + 1) % room.players.length;
   for (let attempts = 0; room.players[next]?.isOut && attempts < room.players.length; attempts++) {
@@ -251,6 +249,7 @@ function executeAutoPlay(room, player) {
   if ((player.autoPlayCount || 0) >= MAX_AUTO_PLAY && (player.connected || offlineTooLong)) {
     player.isOut = true;
     expireSkinInvisible(player);
+    expireSkinRadar(player);
     player.autoPlayCount = MAX_AUTO_PLAY;
     addHistory(room, `❌ ${player.name} dinyatakan OUT (batas ${MAX_AUTO_PLAY}x auto-play tercapai tanpa respon).`);
     room.message = `❌ ${player.name} dinyatakan OUT!`;
@@ -696,17 +695,17 @@ function useItem(socket, room, { itemId, target }) {
 //   'pending'   -> pemilik ditanya dulu; permainan berhenti sampai resolvePendingShield()
 // `resume` menyimpan cara melanjutkan permainan setelah keputusan (disimpan sebagai data agar
 // tetap bisa dilanjutkan setelah server restart).
-function protectPawn(room, owner, event, data, resume, { skipSkinShield = false } = {}) {
-  // Skill Anti-Eliminasi per pertandingan milik Emerald Green / Galaxy Purple (stomp & Force Return, wajib konfirmasi)
+function protectPawn(room, owner, event, data, resume) {
+  // Skill skin Anti-Eliminasi hanya menahan injakan (wajib konfirmasi). Force Return ditahan item perisai, bukan skill skin.
   if (
-    !skipSkinShield &&
-    (event === 'stomp' || event === 'forceReturn') &&
+    event === 'stomp' &&
     !owner.isBot &&
     owner.connected &&
     canUseSkinAntiElimination(owner)
   ) {
-    const skinKey = resolveSkinKey(owner.equippedSkin);
-    const skinName = skinDisplayName(owner.equippedSkin);
+    const skinKey = skinKeyOf(owner.equippedSkin);
+    const skinName = skinNameOf(owner.equippedSkin);
+    const skill = owner.skinSkills.antiElimination;
     room.pendingShield = {
       id: eventId(),
       playerId: owner.id,
@@ -714,8 +713,8 @@ function protectPawn(room, owner, event, data, resume, { skipSkinShield = false 
       itemId: SKIN_ANTI_ELIMINATION_ID,
       skinKey,
       skinName,
-      charges: Number(owner.skinShieldCharges || 0),
-      maxCharges: MAX_SKIN_SHIELD_CHARGES,
+      charges: skill.charges,
+      maxCharges: skill.max,
       event,
       pawnIdx: data.pawnIdx,
       trackPos: data.trackPos ?? null,
@@ -723,10 +722,7 @@ function protectPawn(room, owner, event, data, resume, { skipSkinShield = false 
       expiresAt: Date.now() + SHIELD_DECISION_MS,
       resume
     };
-    const threat = event === 'forceReturn'
-      ? `Force Return dari ${data.attacker?.name || 'lawan'}`
-      : `injakan dari ${data.attacker?.name || 'lawan'}`;
-    room.message = `🛡️ ${owner.name} sedang mengonfirmasi skill Anti-Eliminasi (${skinName}) untuk menahan ${threat}...`;
+    room.message = `🛡️ ${owner.name} sedang mengonfirmasi skill Anti-Eliminasi (${skinName}) untuk menahan injakan dari ${data.attacker?.name || 'lawan'}...`;
     armShieldTimer(room);
     return 'pending';
   }
@@ -761,13 +757,13 @@ function protectPawn(room, owner, event, data, resume, { skipSkinShield = false 
 
 function activateSkinAntiElimination(room, owner, event, data) {
   if (!consumeSkinAntiElimination(owner)) return false;
-  const skinKey = resolveSkinKey(owner.equippedSkin);
-  const skinName = skinDisplayName(owner.equippedSkin);
-  const remaining = Math.max(0, Number(owner.skinShieldCharges || 0));
+  const skinKey = skinKeyOf(owner.equippedSkin);
+  const skinName = skinNameOf(owner.equippedSkin);
+  const { charges: remaining, max } = owner.skinSkills.antiElimination;
   const what = event === 'forceReturn'
     ? `Force Return dari ${data.attacker?.name || 'lawan'}`
     : `injakan dari ${data.attacker?.name || 'lawan'}`;
-  addHistory(room, `🛡️ ANTI-ELIMINASI (${skinName})! Bidak ${data.pawnIdx + 1} milik ${owner.name} selamat dari ${what}. (Sisa skill: ${remaining}/${MAX_SKIN_SHIELD_CHARGES})`);
+  addHistory(room, `🛡️ ANTI-ELIMINASI (${skinName})! Bidak ${data.pawnIdx + 1} milik ${owner.name} selamat dari ${what}. (Sisa skill: ${remaining}/${max})`);
   room.message = `🛡️ ${owner.name} mengaktifkan Anti-Eliminasi (${skinName}) dan menahan ${what}!`;
   room.lastItemEvent = {
     id: eventId(),
@@ -776,7 +772,7 @@ function activateSkinAntiElimination(room, owner, event, data) {
     icon: '🛡️',
     sound: 'chime',
     title: 'ANTI-ELIMINASI AKTIF!',
-    text: `Bidak ${owner.name} selamat dari ${what} (Sisa skill: ${remaining}/${MAX_SKIN_SHIELD_CHARGES}).`,
+    text: `Bidak ${owner.name} selamat dari ${what} (Sisa skill: ${remaining}/${max}).`,
     playerId: owner.id,
     playerName: owner.name,
     fx: { color: owner.color, val: room.pawns[owner.id]?.[data.pawnIdx] ?? 0 }
@@ -859,16 +855,6 @@ function resolvePendingShield(room, use, { timedOut = false } = {}) {
     return;
   }
 
-  // resume.type === 'item': jika skinShield ditolak, cek apakah pemain punya Universal Shield sebagai cadangan
-  if (!isProtected && pending.source === 'skinShield' && owner && attacker) {
-    const fallbackOutcome = protectPawn(room, owner, pending.event, data, resume, { skipSkinShield: true });
-    if (fallbackOutcome === 'pending') return emitRoom(room);
-    if (fallbackOutcome === 'protected') {
-      emitRoom(room);
-      return triggerTurn(room);
-    }
-  }
-
   // Lanjutkan serangan item aktif yang tadi ditahan
   const item = items.get(resume.itemId);
   if (!isProtected && item && attacker && owner) {
@@ -878,30 +864,67 @@ function resolvePendingShield(room, use, { timedOut = false } = {}) {
   triggerTurn(room);
 }
 
+// Radar Ancaman (skill Hint): boleh dipakai sebelum atau sesudah melempar dadu di giliran sendiri.
+// Hasil radar dikirim ke pemilik lewat store.emitRoom selama radar aktif.
+function useSkinRadar(socket, room) {
+  if (!room || !room.started || room.winner || room.rolling || room.animatingMove || room.pendingShield) {
+    return socket.emit('room:error', 'Radar belum bisa dipakai sekarang.');
+  }
+  const player = room.players[room.turn];
+  if (!player || player.id !== socket.id || player.isOut) return socket.emit('room:error', 'Sekarang bukan giliranmu.');
+
+  const hintSkill = player.skinSkills?.hint;
+  if (!hintSkill) return socket.emit('room:error', 'Skin aktifmu tidak memiliki skill Hint.');
+  if (hintSkill.active) return socket.emit('room:error', 'Radar Ancaman sedang aktif.');
+  if (!canUseSkinRadar(player) || !consumeSkinRadar(player)) {
+    return socket.emit('room:error', `Radar Ancaman hanya bisa digunakan ${hintSkill.max} kali per permainan.`);
+  }
+
+  const skinName = skinNameOf(player.equippedSkin);
+  const { charges: remaining, max } = hintSkill;
+  addHistory(room, `📡 RADAR (${skinName})! ${player.name} memindai ancaman di papan. (Sisa skill: ${remaining}/${max})`);
+  room.message = `📡 ${player.name} mengaktifkan Radar Ancaman (${skinName}).`;
+  room.lastItemEvent = {
+    id: eventId(),
+    itemId: SKIN_RADAR_ID,
+    skinKey: skinKeyOf(player.equippedSkin),
+    icon: '📡',
+    sound: 'chime',
+    title: 'RADAR ANCAMAN AKTIF!',
+    text: `${player.name} memindai peluang bidaknya dimakan lawan (Sisa: ${remaining}/${max}).`,
+    playerId: player.id,
+    playerName: player.name,
+    fx: null
+  };
+  emitRoom(room);
+}
+
 function useSkinSkill(socket, room, { skill } = {}) {
+  if (skill === 'hint') return useSkinRadar(socket, room);
   if (skill !== 'invisible') return socket.emit('room:error', 'Skill skin tidak dikenal.');
   const player = currentActor(socket, room);
   if (!player) return;
 
-  if (!player.skinInvisibleEnabled || !hasInvisibleSkin(player.equippedSkin)) {
+  const invisibleSkill = player.skinSkills?.invisible;
+  if (!invisibleSkill) {
     return socket.emit('room:error', 'Skin aktifmu tidak memiliki skill Invisible.');
   }
   if (isSkinInvisibleActive(player)) {
     return socket.emit('room:error', 'Skill Invisible sedang aktif.');
   }
   if (!canUseSkinInvisible(player)) {
-    return socket.emit('room:error', 'Skill Invisible hanya bisa digunakan 2 kali per permainan.');
+    return socket.emit('room:error', `Skill Invisible hanya bisa digunakan ${invisibleSkill.max} kali per permainan.`);
   }
 
   if (!consumeSkinInvisible(player)) {
     return socket.emit('room:error', 'Skill Invisible gagal diaktifkan.');
   }
 
-  const skinKey = resolveSkinKey(player.equippedSkin);
-  const skinName = skinDisplayName(player.equippedSkin);
-  const remaining = Math.max(0, Number(player.skinInvisibleCharges || 0));
+  const skinKey = skinKeyOf(player.equippedSkin);
+  const skinName = skinNameOf(player.equippedSkin);
+  const { charges: remaining, max } = invisibleSkill;
 
-  addHistory(room, `👻 INVISIBLE (${skinName})! Bidak ${player.name} kini tidak terlihat musuh sampai giliran berikutnya. (Sisa skill: ${remaining}/${MAX_SKIN_INVISIBLE_CHARGES})`);
+  addHistory(room, `👻 INVISIBLE (${skinName})! Bidak ${player.name} kini tidak terlihat musuh sampai giliran berikutnya. (Sisa skill: ${remaining}/${max})`);
   room.message = `👻 ${player.name} mengaktifkan Invisible (${skinName})! Bidaknya tidak terlihat musuh.`;
   room.lastItemEvent = {
     id: eventId(),
@@ -910,7 +933,7 @@ function useSkinSkill(socket, room, { skill } = {}) {
     icon: '👻',
     sound: 'chime',
     title: 'INVISIBLE AKTIF!',
-    text: `Bidak ${player.name} tidak terlihat oleh musuh sampai giliran berikutnya (Sisa: ${remaining}/${MAX_SKIN_INVISIBLE_CHARGES}).`,
+    text: `Bidak ${player.name} tidak terlihat oleh musuh sampai giliran berikutnya (Sisa: ${remaining}/${max}).`,
     playerId: player.id,
     playerName: player.name,
     fx: null

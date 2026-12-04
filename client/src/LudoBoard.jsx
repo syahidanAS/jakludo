@@ -12,7 +12,7 @@ import Icon from './components/Icon';
 import PlayerAvatar from './components/PlayerAvatar';
 import { isAvatarUrl } from './social/media';
 import { LudoSkinTokenInner, LudoSkinBaseEmblem, resolveSkinKey } from './components/game/LudoSkinPawn';
-import { hasOceanBlueHintAbility } from './utils/oceanBlueHints.mjs';
+import { hasHintSkill } from './utils/oceanBlueHints.mjs';
 
 // Pemetaan sudut layar (Top-Left, Top-Right, Bottom-Left, Bottom-Right)
 // berdasarkan sudut rotasi papan agar badge nama pemain selalu sejajar dengan letak markasnya
@@ -351,7 +351,7 @@ function LudoBoardView({
                 ? animPawn.currentVal >= 1
                 : rawVal >= 1);
               const inBase = !isHidden && !isPawnOut;
-              const isSelfStealth = player?.id === myPlayerId && player?.skinInvisible?.isInvisible;
+              const isSelfStealth = player?.id === myPlayerId && player?.skinSkills?.invisible?.active;
               const canMove = inBase && isMyTurn && player?.id === myPlayerId && movablePawns.includes(pawnIdx) && !room.animatingMove;
               const hint = canMove ? hintsByPawn[pawnIdx] : null;
               const hintTierClass = hint ? ` pawn-ocean-hint pawn-ocean-hint--rank-${Math.min(hint.rank, 3)}` : '';
@@ -469,7 +469,7 @@ function LudoBoardView({
 
               let btnClass = `pawn-token pawn-${player.color}`;
               if (canMove) btnClass += ' pawn-can-move pulse-anim';
-              if (player.id === myPlayerId && player?.skinInvisible?.isInvisible && val < 44) btnClass += ' pawn-invisible-self';
+              if (player.id === myPlayerId && player?.skinSkills?.invisible?.active && val < 44) btnClass += ' pawn-invisible-self';
               if (hint) btnClass += ` pawn-ocean-hint pawn-ocean-hint--rank-${Math.min(hint.rank, 3)}`;
               if (isHopping) btnClass += ' pawn-stepping';
               if (isTarget) btnClass += ' pawn-target pulse-target';
@@ -595,7 +595,7 @@ function LudoBoardView({
           <div className="hud-name-row">
             <strong className="hud-player-name">{player ? player.name : 'Kursi kosong'}</strong>
             {isMe && <span className="hud-tag you-tag">KAMU</span>}
-            {isMe && hasOceanBlueHintAbility(player?.equippedSkin) && (() => {
+            {isMe && hasHintSkill(player) && (() => {
               const key = resolveSkinKey(player?.equippedSkin);
               const hintEmoji = key === 'fire_phoenix' ? '🔥' : key === 'legendary_diamond' ? '💎' : '🌊';
               return (
@@ -607,33 +607,35 @@ function LudoBoardView({
                 </span>
               );
             })()}
-            {player?.skinShield?.active && (() => {
+            {player?.skinSkills?.antiElimination && (() => {
+              const shield = player.skinSkills.antiElimination;
               const shieldTone = {
                 galaxy_purple: 'galaxy',
                 fire_phoenix: 'phoenix',
                 legendary_diamond: 'diamond'
-              }[player.skinShield.skinKey] || 'emerald';
+              }[resolveSkinKey(player.equippedSkin)] || 'emerald';
               return (
                 <span
                   className={`hud-tag skin-shield-tag skin-shield-tag--${shieldTone}`}
-                  title={`Skill Anti-Eliminasi ${player.skinShield.skinName}: sisa ${player.skinShield.charges}/${player.skinShield.max} di pertandingan ini (+1 tiap bidak finish)`}
+                  title={`Skill Anti-Eliminasi ${player.equippedSkin?.name || 'Skin'}: sisa ${shield.charges}/${shield.max} di pertandingan ini (+1 tiap bidak finish)`}
                 >
-                  🛡️ {player.skinShield.charges}/{player.skinShield.max}
+                  🛡️ {shield.charges}/{shield.max}
                 </span>
               );
             })()}
-            {player?.skinInvisible?.active && (player.skinInvisible.isInvisible || isMe) && (() => {
+            {player?.skinSkills?.invisible && (player.skinSkills.invisible.active || isMe) && (() => {
+              const invisible = player.skinSkills.invisible;
               const invTone = {
                 ruby_crystal: 'ruby',
                 fire_phoenix: 'phoenix',
                 legendary_diamond: 'diamond'
-              }[player.skinInvisible.skinKey] || 'gold';
+              }[resolveSkinKey(player.equippedSkin)] || 'gold';
               return (
                 <span
                   className={`hud-tag skin-invisible-tag skin-invisible-tag--${invTone}`}
-                  title={`Skill Invisible ${player.skinInvisible.skinName}: sisa ${player.skinInvisible.charges}/${player.skinInvisible.max} di pertandingan ini`}
+                  title={`Skill Invisible ${player.equippedSkin?.name || 'Skin'}: sisa ${invisible.charges}/${invisible.max} di pertandingan ini`}
                 >
-                  {player.skinInvisible.isInvisible ? '👻 INVISIBLE' : `👻 ${player.skinInvisible.charges}/${player.skinInvisible.max}`}
+                  {invisible.active ? '👻 INVISIBLE' : `👻 ${invisible.charges}/${invisible.max}`}
                 </span>
               );
             })()}
@@ -649,7 +651,7 @@ function LudoBoardView({
               <span className="hud-offline-tag">📶 Terputus</span>
             ) : player?.autoPlayCount > 0 ? (
               <span className="hud-auto-tag">Auto {player.autoPlayCount}/3</span>
-            ) : !isMe && player?.skinInvisible?.isInvisible ? (
+            ) : !isMe && player?.skinSkills?.invisible?.active ? (
               <span className="hud-invisible-tag">👻 Tidak terlihat</span>
             ) : isThisPlayerTurn ? (
               <span className="hud-active-text">Giliran jalan...</span>

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { canPawnMove, getMovablePawns, chooseBestPawn, nextFreeColor, getTrackIndex, isPawnIndex } = require('./rules');
+const { initPlayerSkinSkills, normalizeSkillList, migrateLegacyPlayerSkills, publicSkinSkills } = require('./skinSkills');
 
 function makeRoom(pawnsByPlayer, settings = { safeZones: true }) {
   const colors = ['red', 'green', 'yellow', 'blue'];
@@ -228,6 +229,7 @@ function makeHintRoom(pawnsByPlayer, { settings = { safeZones: true }, skin = { 
   room.started = true;
   room.turn = 0;
   room.players[0].equippedSkin = skin;
+  initPlayerSkinSkills(room.players[0]);
   for (const [pid, items] of Object.entries(itemsByPlayer)) {
     const p = room.players.find(pl => pl.id === pid);
     if (p) p.items = items;
@@ -235,22 +237,25 @@ function makeHintRoom(pawnsByPlayer, { settings = { safeZones: true }, skin = { 
   return room;
 }
 
-test('Ocean Blue & Combo Skins ability: aktif pada ocean_blue, fire_phoenix, dan legendary_diamond', async () => {
-  const { hasOceanBlueHintAbility, evaluateOceanBlueHints } = await import('../../client/src/utils/oceanBlueHints.mjs');
+test('Skill hint: aktif lewat skill skin dari server (ocean_blue, fire_phoenix, legendary_diamond, atau skin dengan skill hint)', async () => {
+  const { hasHintSkill, evaluateOceanBlueHints } = await import('../../client/src/utils/oceanBlueHints.mjs');
+  const withSkin = skin => {
+    const player = { equippedSkin: skin };
+    initPlayerSkinSkills(player);
+    return player;
+  };
 
-  assert.equal(hasOceanBlueHintAbility('ocean_blue'), true);
-  assert.equal(hasOceanBlueHintAbility({ id: 'ocean_blue' }), true);
-  assert.equal(hasOceanBlueHintAbility({ id: 'custom_skin', assetKey: 'ocean_blue' }), true);
-  assert.equal(hasOceanBlueHintAbility({ id: 'fire_phoenix', assetKey: 'fire_phoenix' }), true);
-  assert.equal(hasOceanBlueHintAbility({ id: 'legendary_diamond', assetKey: 'legendary_diamond' }), true);
-  assert.equal(hasOceanBlueHintAbility('fire_phoenix'), true);
-  assert.equal(hasOceanBlueHintAbility('legendary_diamond'), true);
-  assert.equal(hasOceanBlueHintAbility(null), false);
-  assert.equal(hasOceanBlueHintAbility(undefined), false);
-  assert.equal(hasOceanBlueHintAbility({ id: 'classic_gold', assetKey: 'classic_gold' }), false);
-  assert.equal(hasOceanBlueHintAbility({ id: 'ruby_crystal', assetKey: 'ruby_crystal' }), false);
-  assert.equal(hasOceanBlueHintAbility({ id: 'emerald_green', assetKey: 'emerald_green' }), false);
-  assert.equal(hasOceanBlueHintAbility({ id: 'galaxy_purple', assetKey: 'galaxy_purple' }), false);
+  for (const key of ['ocean_blue', 'fire_phoenix', 'legendary_diamond']) {
+    assert.equal(hasHintSkill(withSkin({ id: key, assetKey: key })), true, key);
+  }
+  for (const key of ['classic_gold', 'ruby_crystal', 'emerald_green', 'galaxy_purple']) {
+    assert.equal(hasHintSkill(withSkin({ id: key, assetKey: key })), false, key);
+  }
+  // Skill ditentukan data skin, bukan template visualnya
+  assert.equal(hasHintSkill(withSkin({ id: 'custom', assetKey: 'classic_gold', skills: [{ id: 'hint' }] })), true);
+  assert.equal(hasHintSkill(withSkin({ id: 'custom', assetKey: 'ocean_blue', skills: [] })), false);
+  assert.equal(hasHintSkill(null), false);
+  assert.equal(hasHintSkill({ skinSkills: null }), false);
 
   const baseRoom = makeHintRoom({ a: [2, 10, 0, 0], b: [3, 0, 0, 0] });
   baseRoom.dice = 3;
@@ -487,3 +492,76 @@ test('sortPlayersByColorOrder mengurutkan pemain mengikuti arah jarum jam red ->
     ['red', 'green', 'yellow', 'blue']
   );
 });
+
+test('normalizeSkillList membuang skill tidak dikenal/duplikat dan membatasi parameter', () => {
+  assert.deepEqual(
+    normalizeSkillList([{ id: 'antiElimination', charges: 9, max: 2 }, 'invisible', { id: 'bogus' }, { id: 'invisible', charges: 4 }]),
+    [{ id: 'antiElimination', charges: 2, max: 2 }, { id: 'invisible', charges: 2 }]
+  );
+  assert.deepEqual(normalizeSkillList('[{"id":"hint"}]'), [{ id: 'hint', charges: 2 }]);
+  assert.deepEqual(normalizeSkillList('bukan json'), []);
+  assert.deepEqual(normalizeSkillList(null), []);
+});
+
+test('room tersimpan versi lama dikonversi ke skinSkills tanpa kehilangan sisa skill', () => {
+  const player = {
+    id: 'a',
+    equippedSkin: { id: 'fire_phoenix', assetKey: 'fire_phoenix' },
+    skinShieldEnabled: true,
+    skinShieldCharges: 2,
+    skinInvisibleEnabled: true,
+    skinInvisibleCharges: 1,
+    skinInvisibleActive: true
+  };
+  migrateLegacyPlayerSkills(player);
+  assert.deepEqual(player.skinSkills, {
+    antiElimination: { charges: 2, max: 3 },
+    invisible: { charges: 1, max: 2, active: true },
+    hint: { charges: 2, max: 2, active: false }
+  });
+  assert.equal('skinShieldCharges' in player, false);
+  assert.deepEqual(publicSkinSkills(player, { started: true }), player.skinSkills);
+  assert.equal(publicSkinSkills(player, { started: false }), null);
+  assert.equal(publicSkinSkills(player, { started: true, winner: 'a' }), null);
+});
+
+test('Radar Ancaman memakai bobot dadu sebenarnya lawan dan mengabaikan lawan yang Invisible', () => {
+  const { computeRadar } = require('./radar');
+  // Merah: bidak 2 di val 12 (track 11). Hijau (offset 10): bidak di val 1 (track 10) -> butuh angka 1 untuk makan
+  const room = makeRoom({ a: [3, 12, 0, 0], b: [1, 0, 0, 0] });
+  room.started = true;
+  room.turn = 0;
+  room.dice = 3;
+  const owner = room.players[0];
+  const green = room.players[1];
+
+  const uniform = computeRadar(room, owner);
+  const risk = uniform.pawns.find(p => p.pawnIdx === 1).risk;
+  assert.ok(risk >= 17 && risk <= 20, `risiko awal ${risk}% (sekitar 1/6 plus dorongan makan)`);
+  assert.deepEqual(uniform.moves.map(m => m.pawnIdx).sort(), [0, 1]);
+  assert.equal(uniform.dice, 3);
+
+  // Hijau belum pernah dapat angka 1 (koreksi defisit) -> peluang angka 1 naik, risiko ikut naik
+  green.diceStats = { counts: [0, 9, 0, 0, 0, 0], total: 9, captureStreak: 0, lowRollStreak: 0, stuckBaseStreak: 0, blackHoleGrace: 0 };
+  const skewed = computeRadar(room, owner).pawns.find(p => p.pawnIdx === 1).risk;
+  assert.ok(skewed > risk, `risiko dengan defisit ${skewed}% harus > ${risk}%`);
+
+  // Lawan Invisible tidak terlihat oleh pemilik radar, jadi ancamannya tidak dihitung
+  green.skinSkills = { invisible: { charges: 0, max: 2, active: true } };
+  assert.equal(computeRadar(room, owner).pawns.find(p => p.pawnIdx === 1).risk, 0);
+
+  // Sebelum dadu dilempar belum ada daftar pilihan langkah
+  green.skinSkills = null;
+  assert.equal(computeRadar({ ...room, dice: null }, owner).moves, null);
+});
+
+test('skill bawaan skin naik sesuai harga: tidak ada dua skin bawaan dengan skill identik', () => {
+  const { LEGACY_SKILLS_BY_ASSET, normalizeSkillList } = require('./skinSkills');
+  const seen = new Map();
+  for (const [skin, list] of Object.entries(LEGACY_SKILLS_BY_ASSET)) {
+    const key = JSON.stringify(normalizeSkillList(list));
+    assert.equal(seen.has(key), false, `${skin} sama dengan ${seen.get(key)}`);
+    seen.set(key, skin);
+  }
+});
+

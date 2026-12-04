@@ -58,6 +58,7 @@ export default function GameScreen({ game, itemCatalog, sheet, onSheetChange, on
           currentTurnPlayer={currentTurnPlayer}
           movablePawns={movablePawns}
           moveHints={moveHints}
+          radar={game.radar}
           unreadChats={game.unreadChats}
           actions={actions}
           onOpenChat={() => openSheet('chat')}

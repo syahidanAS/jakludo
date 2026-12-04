@@ -7,12 +7,9 @@ export const SAFE_TRACK_INDICES = [0, 6, 10, 16, 20, 26, 30, 36];
 export const BLACK_HOLE_INDICES = [4, 14, 24, 34];
 export const FINISH = 44;
 
-const HINT_ABLE_SKINS = new Set(['ocean_blue', 'fire_phoenix', 'legendary_diamond']);
-
-export function hasOceanBlueHintAbility(skin) {
-  if (!skin) return false;
-  if (typeof skin === 'string') return HINT_ABLE_SKINS.has(skin);
-  return HINT_ABLE_SKINS.has(skin.id) || HINT_ABLE_SKINS.has(skin.assetKey);
+// Hak memakai hint ditentukan server lewat skill skin pemain (player.skinSkills.hint) selama pertandingan
+export function hasHintSkill(player) {
+  return Boolean(player?.skinSkills?.hint);
 }
 
 export function getTrackIndex(colorIdx, pawnVal) {
@@ -291,7 +288,7 @@ export function evaluateOceanBlueHints({
   }
 
   const player = room.players?.find(p => p.id === playerId);
-  if (!player || player.isOut || !hasOceanBlueHintAbility(player.equippedSkin)) {
+  if (!player || player.isOut || !hasHintSkill(player)) {
     return INACTIVE_RESULT;
   }
 

@@ -9,9 +9,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#fde68a',
     glow: 'rgba(245, 158, 11, 0.5)',
     abilityIcon: '👻',
-    abilityTone: 'gold',
-    abilityLabel: 'Invisible (2x)',
-    abilityDetail: 'Bidak tidak terlihat musuh & kebal target Force Return selama 1 putaran (maks. 2x per game, tetap tereliminasi bila kebetulan diinjak).'
+    abilityTone: 'gold'
   },
   ruby_crystal: {
     id: 'ruby_crystal',
@@ -21,9 +19,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#fecaca',
     glow: 'rgba(239, 68, 68, 0.5)',
     abilityIcon: '👻',
-    abilityTone: 'ruby',
-    abilityLabel: 'Invisible (2x)',
-    abilityDetail: 'Bidak tidak terlihat musuh & kebal target Force Return selama 1 putaran (maks. 2x per game, tetap tereliminasi bila kebetulan diinjak).'
+    abilityTone: 'ruby'
   },
   ocean_blue: {
     id: 'ocean_blue',
@@ -33,9 +29,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#bae6fd',
     glow: 'rgba(14, 165, 233, 0.55)',
     abilityIcon: '🌊',
-    abilityTone: 'ocean',
-    abilityLabel: 'Hint Langkah Terbaik',
-    abilityDetail: 'Menyorot bidak dengan peluang posisi paling menguntungkan dan mengurutkannya (#1, #2, #3) saat giliranmu.'
+    abilityTone: 'ocean'
   },
   emerald_green: {
     id: 'emerald_green',
@@ -45,9 +39,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#a7f3d0',
     glow: 'rgba(16, 185, 129, 0.55)',
     abilityIcon: '🛡️',
-    abilityTone: 'emerald',
-    abilityLabel: 'Anti-Eliminasi (Maks. 3)',
-    abilityDetail: 'Menahan eliminasi dari injakan & Force Return dengan konfirmasi (1x awal laga, +1 tiap bidak finish, maks. 3, hanya 1 laga).'
+    abilityTone: 'emerald'
   },
   galaxy_purple: {
     id: 'galaxy_purple',
@@ -57,9 +49,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#ddd6fe',
     glow: 'rgba(139, 92, 246, 0.6)',
     abilityIcon: '🛡️',
-    abilityTone: 'galaxy',
-    abilityLabel: 'Anti-Eliminasi (Maks. 3)',
-    abilityDetail: 'Menahan eliminasi dari injakan & Force Return dengan konfirmasi (1x awal laga, +1 tiap bidak finish, maks. 3, hanya 1 laga).'
+    abilityTone: 'galaxy'
   },
   fire_phoenix: {
     id: 'fire_phoenix',
@@ -69,9 +59,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#fed7aa',
     glow: 'rgba(249, 115, 22, 0.65)',
     abilityIcon: '🔥',
-    abilityTone: 'phoenix',
-    abilityLabel: 'All Skills (3-in-1)',
-    abilityDetail: 'Gabungan semua skill: Hint Langkah Terbaik, Anti-Eliminasi (1x awal, +1 tiap finish, maks. 3), dan Invisible (2x per game).'
+    abilityTone: 'phoenix'
   },
   legendary_diamond: {
     id: 'legendary_diamond',
@@ -81,9 +69,7 @@ export const LUDO_SKIN_META = {
     ringColor: '#e0f2fe',
     glow: 'rgba(56, 189, 248, 0.75)',
     abilityIcon: '💎',
-    abilityTone: 'diamond',
-    abilityLabel: 'All Skills (3-in-1)',
-    abilityDetail: 'Gabungan semua skill: Hint Langkah Terbaik, Anti-Eliminasi (1x awal, +1 tiap finish, maks. 3), dan Invisible (2x per game).'
+    abilityTone: 'diamond'
   }
 };
 
@@ -93,9 +79,11 @@ export function resolveSkinKey(skin) {
   return skin.assetKey || skin.id || '';
 }
 
+// Ringkasan skill skin untuk toko. Daftar skill & deskripsinya dari server (skin.skillDetails);
+// ikon & warna pill tetap dari tema visual skin.
 export function getSkinAbilityInfo(skin) {
-  const meta = LUDO_SKIN_META[resolveSkinKey(skin)];
-  if (!meta?.abilityLabel) {
+  const skills = Array.isArray(skin?.skillDetails) ? skin.skillDetails : [];
+  if (skills.length === 0) {
     return {
       hasSkill: false,
       icon: '✨',
@@ -104,12 +92,14 @@ export function getSkinAbilityInfo(skin) {
       detail: 'Tampilan bidak khusus tanpa skill aktif.'
     };
   }
+  const meta = LUDO_SKIN_META[resolveSkinKey(skin)];
+  const single = skills.length === 1;
   return {
     hasSkill: true,
-    icon: meta.abilityIcon || '✨',
-    tone: meta.abilityTone || 'ocean',
-    label: meta.abilityLabel,
-    detail: meta.abilityDetail || ''
+    icon: single ? skills[0].icon : meta?.abilityIcon || '✨',
+    tone: meta?.abilityTone || 'ocean',
+    label: single ? skills[0].label : `${skills.length} Skill (${skills.length}-in-1)`,
+    detail: single ? skills[0].description : skills.map(skill => `${skill.label}: ${skill.description}`).join(' ')
   };
 }
 

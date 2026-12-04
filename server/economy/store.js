@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const paymentGateway = require('../lib/paymentGateway');
+const { normalizeSkillList, defaultSkillsForAsset, describeSkills, skillCatalog } = require('../game/skinSkills');
 
 const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', 'data');
 const LOCAL_ECONOMY_FILE = path.join(DATA_DIR, 'economy-state.json');
@@ -71,10 +72,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'classic_gold',
     name: 'Classic Gold',
-    description: 'Bidak emas klasik berlapis kilau mewah. Dilengkapi skill Invisible (2x per laga) yang menyembunyikan seluruh bidakmu dari pandangan musuh selama 1 putaran (tetap tereliminasi bila kebetulan diinjak).',
+    description: 'Bidak emas klasik berlapis kilau mewah untuk gaya juara sejati.',
     priceDiamonds: 10,
     rarity: 'Common',
     assetKey: 'classic_gold',
+    skills: defaultSkillsForAsset('classic_gold'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#f59e0b',
@@ -84,10 +86,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'ruby_crystal',
     name: 'Ruby Crystal',
-    description: 'Kristal delima merah menyala dengan potongan faset permata elegan. Dilengkapi skill Invisible (2x per laga) yang menyembunyikan seluruh bidakmu dari pandangan musuh selama 1 putaran (tetap tereliminasi bila kebetulan diinjak).',
+    description: 'Kristal delima merah menyala dengan potongan faset permata elegan.',
     priceDiamonds: 15,
     rarity: 'Common',
     assetKey: 'ruby_crystal',
+    skills: defaultSkillsForAsset('ruby_crystal'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#ef4444',
@@ -97,10 +100,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'ocean_blue',
     name: 'Ocean Blue',
-    description: 'Bidak biru samudra dengan inti mutiara laut. Dilengkapi kemampuan Hint Langkah Terbaik yang menyalakan bidak paling menguntungkan berurutan dari peluang tertinggi.',
+    description: 'Bidak biru samudra dengan inti mutiara laut yang tenang dan berkelas.',
     priceDiamonds: 20,
     rarity: 'Rare',
     assetKey: 'ocean_blue',
+    skills: defaultSkillsForAsset('ocean_blue'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#0ea5e9',
@@ -110,10 +114,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'emerald_green',
     name: 'Emerald Green',
-    description: 'Zamrud hijau berkilau dengan aura hutan mistis. Dilengkapi skill Anti-Eliminasi (1x awal laga, +1 tiap bidak finish, maks. 3) untuk menahan injakan & Force Return dengan konfirmasi.',
+    description: 'Zamrud hijau berkilau dengan aura hutan mistis yang tajam di papan.',
     priceDiamonds: 25,
     rarity: 'Rare',
     assetKey: 'emerald_green',
+    skills: defaultSkillsForAsset('emerald_green'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#10b981',
@@ -123,10 +128,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'galaxy_purple',
     name: 'Galaxy Purple',
-    description: 'Bidak nebula ungu kosmik bertabur bintang. Dilengkapi skill Anti-Eliminasi (1x awal laga, +1 tiap bidak finish, maks. 3) untuk menahan injakan & Force Return dengan konfirmasi.',
+    description: 'Bidak nebula ungu kosmik bertabur bintang untuk penakluk arena.',
     priceDiamonds: 30,
     rarity: 'Epic',
     assetKey: 'galaxy_purple',
+    skills: defaultSkillsForAsset('galaxy_purple'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#8b5cf6',
@@ -136,10 +142,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'fire_phoenix',
     name: 'Fire Phoenix',
-    description: 'Sayap api phoenix membara dengan seluruh skill gabungan: Hint Langkah Terbaik, Anti-Eliminasi (1x awal, +1 tiap finish, maks. 3), dan Invisible (2x per laga).',
+    description: 'Sayap api phoenix membara yang memancarkan semangat pantang menyerah.',
     priceDiamonds: 40,
     rarity: 'Epic',
     assetKey: 'fire_phoenix',
+    skills: defaultSkillsForAsset('fire_phoenix'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#f97316',
@@ -149,10 +156,11 @@ const DEFAULT_LUDO_SKINS = [
   {
     id: 'legendary_diamond',
     name: 'Legendary Diamond',
-    description: 'Bidak berlian legendaris bermahkota kristal dengan seluruh skill gabungan: Hint Langkah Terbaik, Anti-Eliminasi (1x awal, +1 tiap finish, maks. 3), dan Invisible (2x per laga).',
+    description: 'Bidak berlian legendaris berlapis mahkota kristal tertinggi di PlayGo.',
     priceDiamonds: 50,
     rarity: 'Legendary',
     assetKey: 'legendary_diamond',
+    skills: defaultSkillsForAsset('legendary_diamond'),
     previewUrl: '',
     imageUrl: '',
     accentColor: '#38bdf8',
@@ -239,6 +247,11 @@ function persistLocalFallback() {
   }
 }
 
+// Data skill skin dari penyimpanan. Belum ada (JSON lokal lama / kolom belum dimigrasi) -> pemetaan bawaan template.
+function skinSkillsFromStorage(raw, assetKey) {
+  return raw === undefined || raw === null ? defaultSkillsForAsset(assetKey) : normalizeSkillList(raw);
+}
+
 function seedDefaults() {
   for (const pkg of DEFAULT_TOPUP_PACKAGES) {
     if (!state.packages.has(pkg.id)) {
@@ -264,7 +277,7 @@ function bootstrapLocalState() {
         for (const p of dump.packages) state.packages.set(p.id, p);
       }
       if (Array.isArray(dump.skins) && dump.skins.length > 0) {
-        for (const s of dump.skins) state.skins.set(s.id, s);
+        for (const s of dump.skins) state.skins.set(s.id, { ...s, skills: skinSkillsFromStorage(s.skills, s.assetKey || s.id) });
       }
       for (const w of dump.wallets || []) state.wallets.set(w.userId, w);
       for (const tx of dump.diamondTransactions || []) {
@@ -358,6 +371,7 @@ async function hydrateFromPostgres() {
           priceDiamonds: Number(r.price_diamonds),
           rarity: r.rarity,
           assetKey: r.asset_key || r.id,
+          skills: skinSkillsFromStorage(r.skills, r.asset_key || r.id),
           previewUrl: r.preview_url || '',
           imageUrl: r.image_url || '',
           accentColor: r.accent_color || '#fbbf24',
@@ -588,7 +602,8 @@ function getEquippedSkinSync(userId, nowMs = Date.now()) {
     name: skin.name,
     rarity: skin.rarity,
     assetKey: skin.assetKey,
-    accentColor: skin.accentColor
+    accentColor: skin.accentColor,
+    skills: skin.skills || []
   };
 }
 
@@ -1701,6 +1716,7 @@ function listLudoSkins({ userId = null, includeInactive = false, nowMs = Date.no
       const ownedInfo = isOwnedSkinActive(rawInfo, nowMs) ? rawInfo : null;
       return {
         ...s,
+        skillDetails: describeSkills(s.skills),
         owned: Boolean(ownedInfo),
         equipped: Boolean(ownedInfo && equippedId === s.id),
         purchasedAt: ownedInfo ? ownedInfo.purchasedAt : null,
@@ -2087,6 +2103,7 @@ async function upsertLudoSkin(input) {
   const priceDiamonds = Number(input.priceDiamonds ?? existing?.priceDiamonds);
   const rarity = String(input.rarity ?? existing?.rarity ?? 'Common').trim();
   const assetKey = String(input.assetKey ?? existing?.assetKey ?? id).trim().slice(0, 60) || id;
+  const skills = normalizeSkillList(input.skills ?? existing?.skills ?? defaultSkillsForAsset(assetKey));
   const previewUrl = String(input.previewUrl ?? existing?.previewUrl ?? '').trim().slice(0, 300);
   const imageUrl = String(input.imageUrl ?? existing?.imageUrl ?? '').trim().slice(0, 300);
   const accentColor = String(input.accentColor ?? existing?.accentColor ?? '#fbbf24').trim().slice(0, 24);
@@ -2109,6 +2126,7 @@ async function upsertLudoSkin(input) {
     priceDiamonds,
     rarity,
     assetKey,
+    skills,
     previewUrl,
     imageUrl,
     accentColor,
@@ -2121,8 +2139,8 @@ async function upsertLudoSkin(input) {
   const pool = getPool();
   if (pool) {
     await pool.query(
-      `INSERT INTO ludo_skins (id, name, description, price_diamonds, rarity, asset_key, preview_url, image_url, accent_color, is_active, sort_order, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      `INSERT INTO ludo_skins (id, name, description, price_diamonds, rarity, asset_key, preview_url, image_url, accent_color, is_active, sort_order, created_at, updated_at, skills)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb)
        ON CONFLICT (id) DO UPDATE SET
          name = EXCLUDED.name,
          description = EXCLUDED.description,
@@ -2134,7 +2152,8 @@ async function upsertLudoSkin(input) {
          accent_color = EXCLUDED.accent_color,
          is_active = EXCLUDED.is_active,
          sort_order = EXCLUDED.sort_order,
-         updated_at = EXCLUDED.updated_at`,
+         updated_at = EXCLUDED.updated_at,
+         skills = EXCLUDED.skills`,
       [
         record.id,
         record.name,
@@ -2148,7 +2167,8 @@ async function upsertLudoSkin(input) {
         record.isActive,
         record.sortOrder,
         record.createdAt,
-        record.updatedAt
+        record.updatedAt,
+        JSON.stringify(record.skills)
       ]
     );
   }
@@ -2305,6 +2325,7 @@ function getAdminOverview({ limit = 50, txType = '' } = {}) {
     },
     packages: listDiamondPackages({ includeInactive: true }),
     skins: Array.from(state.skins.values()).sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder)),
+    skinSkillCatalog: skillCatalog(),
     wallets,
     paymentOrders: orders.slice(0, safeLimit).map(o => {
       const u = db.findUserById(o.userId);

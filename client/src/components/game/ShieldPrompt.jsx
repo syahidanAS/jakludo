@@ -27,9 +27,9 @@ export default function ShieldPrompt({ room, playerId, catalog, onDecide }) {
   const stock = itemStock(me, pending.itemId).count;
   const attacker = room.players.find(p => p.id === pending.attackerId);
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
-  const skinCharges = pending.charges ?? me?.skinShield?.charges ?? 1;
-  const skinMaxCharges = pending.maxCharges ?? me?.skinShield?.max ?? 3;
-  const skinName = pending.skinName || me?.skinShield?.skinName || 'Skin';
+  const skinCharges = pending.charges ?? me?.skinSkills?.antiElimination?.charges ?? 1;
+  const skinMaxCharges = pending.maxCharges ?? me?.skinSkills?.antiElimination?.max ?? 3;
+  const skinName = pending.skinName || me?.equippedSkin?.name || 'Skin';
 
   const threat = pending.event === 'forceReturn'
     ? `${attacker?.name || 'Lawan'} memakai Force Return ke bidak ${pending.pawnIdx + 1} milikmu.`
