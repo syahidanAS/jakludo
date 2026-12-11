@@ -41,7 +41,7 @@ COPY --from=builder /app/dist ./dist
 
 # Salin backend server (tanpa file test)
 COPY server/ ./server/
-RUN rm -f server/*.test.js server/*/*.test.js
+RUN find server -name '*.test.js' -delete
 
 # Siapkan direktori database SQLite milik user non-root `node` (uid 1000)
 RUN mkdir -p /app/server/data && chown -R node:node /app/server/data

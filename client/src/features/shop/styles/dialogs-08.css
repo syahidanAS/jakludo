@@ -1,0 +1,16 @@
+
+
+.shop-item__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.shop-item__price {
+  font: 700 var(--fs-md) var(--font-display);
+}

@@ -5,8 +5,79 @@ import KpiCard from '../components/KpiCard';
 import Badge, { gameBadgeTone, statusBadgeTone } from '../components/Badge';
 import { formatDateTime, formatDuration, formatIdr, formatNumber, formatRelativeTime } from '../utils/format';
 
+const SPARK_W = 600;
+const SPARK_H = 120;
+const SPARK_PAD = 8;
+
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatMetric(value) {
+  return Number.isFinite(value) ? value.toLocaleString('id-ID', { maximumFractionDigits: 1 }) : '—';
+}
+
+function lastFinite(values) {
+  for (let i = values.length - 1; i >= 0; i -= 1) {
+    if (Number.isFinite(values[i])) return values[i];
+  }
+  return null;
+}
+
+// Grafik garis SVG sederhana tanpa library. Nilai null menjadi celah; skala y memakai maksimum semua seri.
+function SparkChart({ title, unit, series, ariaLabel }) {
+  const values = series.flatMap(s => s.values).filter(Number.isFinite);
+  const count = Math.max(0, ...series.map(s => s.values.length));
+  const max = Math.max(1, ...values);
+  const x = i => (count <= 1 ? SPARK_W / 2 : SPARK_PAD + (i / (count - 1)) * (SPARK_W - SPARK_PAD * 2));
+  const y = v => SPARK_H - SPARK_PAD - (v / max) * (SPARK_H - SPARK_PAD * 2);
+  const pathOf = list =>
+    list.reduce((acc, v, i) => {
+      if (!Number.isFinite(v)) return acc;
+      const continues = i > 0 && Number.isFinite(list[i - 1]);
+      return `${acc}${continues ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+    }, '');
+
+  return (
+    <figure className="adm-spark">
+      <figcaption className="adm-spark__head">
+        <strong>{title}</strong>
+        <span className="adm-muted">Maks {formatMetric(max)} {unit}</span>
+      </figcaption>
+      {values.length === 0 ? (
+        <p className="adm-empty-note">Belum ada data per menit.</p>
+      ) : (
+        <svg
+          className="adm-spark__svg"
+          viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={ariaLabel}
+        >
+          <line className="adm-spark__grid" x1="0" x2={SPARK_W} y1={SPARK_H - SPARK_PAD} y2={SPARK_H - SPARK_PAD} />
+          {series.map(s => (
+            <path key={s.name} d={pathOf(s.values)} className={`adm-spark__line ${s.className}`} vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+      )}
+      <ul className="adm-spark__legend">
+        {series.map(s => (
+          <li key={s.name}>
+            <span className={`adm-spark__swatch ${s.className}`} aria-hidden="true" />
+            {s.name}: <strong>{formatMetric(lastFinite(s.values))} {unit}</strong>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
 export default function OverviewModule({ onNavigate, onToast }) {
   const [data, setData] = useState(null);
+  const [perf, setPerf] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -14,8 +85,13 @@ export default function OverviewModule({ onNavigate, onToast }) {
     setLoading(true);
     setError('');
     try {
-      const res = await adminApi.get('/api/admin/overview');
+      // Metrik server opsional: bila gagal, overview tetap tampil dan bagian metrik menampilkan catatan.
+      const [res, perfRes] = await Promise.all([
+        adminApi.get('/api/admin/overview'),
+        adminApi.get('/api/admin/metrics').catch(() => null)
+      ]);
       setData(res);
+      setPerf(perfRes);
     } catch (err) {
       setError(err.message);
       onToast?.('error', err.message);
@@ -54,6 +130,20 @@ export default function OverviewModule({ onNavigate, onToast }) {
   const health = data?.serverHealth || {};
   const dailyRevenue = finance.recentDailyRevenue || [];
   const maxDaily = Math.max(1, ...dailyRevenue.map(d => Number(d.revenueIdr || 0)));
+
+  const perfHistory = perf?.history?.entries || [];
+  const perfGauges = perf?.gauges || {};
+  const perfLoop = perf?.eventLoop || {};
+  const perfTraffic = perf?.traffic || {};
+  const perfTopEvents = perfTraffic.byEvent || [];
+  const lagSeries = [{ name: 'Lag p99', values: perfHistory.map(e => e.p99Ms), className: 'is-info' }];
+  const connectionSeries = [
+    { name: 'Koneksi', values: perfHistory.map(e => e.gauges?.connections ?? null), className: 'is-success' }
+  ];
+  const memorySeries = [
+    { name: 'RSS', values: perfHistory.map(e => e.rssMb), className: 'is-brand' },
+    { name: 'Heap', values: perfHistory.map(e => e.heapUsedMb), className: 'is-purple' }
+  ];
 
   return (
     <div className="adm-stack-lg">
@@ -201,6 +291,89 @@ export default function OverviewModule({ onNavigate, onToast }) {
           </div>
         </section>
       </div>
+
+      {/* Kesehatan Server: lag event loop, koneksi, memori 24 jam, dan byte per event socket */}
+      <section className="adm-card" aria-label="Kesehatan Server">
+        <div className="adm-card__head">
+          <div>
+            <h3>Kesehatan Server &amp; Trafik Socket</h3>
+            <p className="adm-muted">Riwayat per menit selama 24 jam terakhir, disimpan di memori server</p>
+          </div>
+        </div>
+        {!perf ? (
+          <p className="adm-empty-note">Metrik server belum bisa dimuat. Tekan Refresh Data untuk mencoba lagi.</p>
+        ) : (
+          <>
+            <div className="adm-mini-stats">
+              <div>
+                <span className="adm-muted">Lag p50 / p99 / maks (menit ini)</span>
+                <strong>
+                  {formatMetric(perfLoop.p50Ms)} / {formatMetric(perfLoop.p99Ms)} / {formatMetric(perfLoop.maxMs)} ms
+                </strong>
+              </div>
+              <div>
+                <span className="adm-muted">Koneksi socket aktif</span>
+                <strong>{formatNumber(perfGauges.connections || 0)}</strong>
+              </div>
+              <div>
+                <span className="adm-muted">Room Ludo / Quiz / Catur / Ular</span>
+                <strong>
+                  {formatNumber(perfGauges['rooms.ludo'] || 0)} / {formatNumber(perfGauges['rooms.quiz'] || 0)} /{' '}
+                  {formatNumber(perfGauges['rooms.chess'] || 0)} / {formatNumber(perfGauges['rooms.snakes'] || 0)}
+                </strong>
+              </div>
+              <div>
+                <span className="adm-muted">Byte keluar sejak start</span>
+                <strong>{formatBytes(perfTraffic.totalBytes)}</strong>
+              </div>
+              <div>
+                <span className="adm-muted">Lama start</span>
+                <strong>{perf.startupMs != null ? `${formatMetric(perf.startupMs / 1000)} dtk` : '—'}</strong>
+              </div>
+            </div>
+
+            <div className="adm-spark-grid">
+              <SparkChart title="Lag event loop (p99)" unit="ms" series={lagSeries} ariaLabel="Grafik lag event loop p99 24 jam" />
+              <SparkChart title="Koneksi socket" unit="" series={connectionSeries} ariaLabel="Grafik jumlah koneksi socket 24 jam" />
+              <SparkChart title="Memori" unit="MB" series={memorySeries} ariaLabel="Grafik memori RSS dan heap 24 jam" />
+            </div>
+
+            <div className="adm-table-wrap">
+              <table className="adm-table adm-table--compact">
+                <caption className="adm-muted adm-spark__caption">
+                  Event socket dengan byte terbanyak sejak server start. Emit dihitung pasti; byte per emit dihitung sekali (bukan per penerima) dan untuk event yang sering dikirim berupa perkiraan dari sampel.
+                </caption>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th className="adm-num">Emit</th>
+                    <th className="adm-num">Total byte</th>
+                    <th className="adm-num">Rata-rata / emit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perfTopEvents.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="adm-table__empty">
+                        Belum ada emit socket yang tercatat.
+                      </td>
+                    </tr>
+                  ) : (
+                    perfTopEvents.map(ev => (
+                      <tr key={ev.event}>
+                        <td className="adm-mono">{ev.event}</td>
+                        <td className="adm-num">{formatNumber(ev.emits)}</td>
+                        <td className="adm-num">{formatBytes(ev.bytes)}</td>
+                        <td className="adm-num">{formatBytes(ev.emits > 0 ? ev.bytes / ev.emits : 0)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
 
       {/* Grid Dua Kolom: Order Terbaru + Log Audit Admin Terbaru */}
       <div className="adm-two-col">

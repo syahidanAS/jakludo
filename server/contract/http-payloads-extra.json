@@ -1,0 +1,1627 @@
+{
+  "GET /api/admin/finance/summary": {
+    "success": "boolean",
+    "summary": {
+      "activeGateway": "string",
+      "coinOrdersRevenueIdr": "number",
+      "diamondOrdersRevenueIdr": "number",
+      "failedOrCancelledCount": "number",
+      "monthRevenueIdr": "number",
+      "paidOrdersCount": "number",
+      "pendingOrdersCount": "number",
+      "recentDailyRevenue": {
+        "$array": {
+          "date": "string",
+          "label": "string",
+          "ordersCount": "number",
+          "revenueIdr": "number"
+        }
+      },
+      "revenueByGateway": {
+        "midtrans": "number"
+      },
+      "revenueByMethod": {
+        "Midtrans Snap (QRIS, GoPay & VA)": "number"
+      },
+      "todayRevenueIdr": "number",
+      "totalCoinsCirculating": "number",
+      "totalDiamondsCirculating": "number",
+      "totalOrdersCount": "number",
+      "totalRefundsCount": "number",
+      "totalRevenueIdr": "number",
+      "totalTransactionsCount": "number"
+    }
+  },
+  "GET /api/admin/overview": {
+    "emailSummary": {
+      "cancelled": "number",
+      "failed": "number",
+      "failedLast24h": "number",
+      "pending": "number",
+      "processing": "number",
+      "sent": "number",
+      "sentLast24h": "number",
+      "total": "number"
+    },
+    "feedbackSummary": {
+      "averageRating": "number",
+      "distribution": {
+        "1": "number",
+        "2": "number",
+        "3": "number",
+        "4": "number",
+        "5": "number"
+      },
+      "newCount": "number",
+      "total": "number",
+      "withCommentCount": "number"
+    },
+    "financeSummary": {
+      "activeGateway": "string",
+      "coinOrdersRevenueIdr": "number",
+      "diamondOrdersRevenueIdr": "number",
+      "failedOrCancelledCount": "number",
+      "monthRevenueIdr": "number",
+      "paidOrdersCount": "number",
+      "pendingOrdersCount": "number",
+      "recentDailyRevenue": {
+        "$array": {
+          "date": "string",
+          "label": "string",
+          "ordersCount": "number",
+          "revenueIdr": "number"
+        }
+      },
+      "revenueByGateway": {
+        "midtrans": "number"
+      },
+      "revenueByMethod": {
+        "Midtrans Snap (QRIS, GoPay & VA)": "number"
+      },
+      "todayRevenueIdr": "number",
+      "totalCoinsCirculating": "number",
+      "totalDiamondsCirculating": "number",
+      "totalOrdersCount": "number",
+      "totalRefundsCount": "number",
+      "totalRevenueIdr": "number",
+      "totalTransactionsCount": "number"
+    },
+    "recentAuditLogs": {
+      "$array": null
+    },
+    "recentOrders": {
+      "$array": {
+        "amountIdr": "number",
+        "bank": "string",
+        "createdAt": "string",
+        "creditedAt": "string",
+        "deeplinkUrl": "null",
+        "expiresAt": "null",
+        "failureReason": "null",
+        "gateway": "string",
+        "gatewayReference": "string",
+        "id": "string",
+        "kind": "string",
+        "orderId": "string",
+        "packageId": "string",
+        "packageName": "string",
+        "paymentCategory": "string",
+        "paymentMethod": "string",
+        "paymentMethodName": "string",
+        "paymentUrl": "string",
+        "playerName": "string",
+        "qrCodeUrl": "null",
+        "qrString": "null",
+        "rewardAmount": "number",
+        "rewardLabel": "string",
+        "status": "string",
+        "updatedAt": "string",
+        "userId": "string",
+        "username": "string",
+        "vaNumber": "null"
+      }
+    },
+    "recentRooms": {
+      "$array": null
+    },
+    "roomsSummary": {
+      "byGame": {
+        "chess": "number",
+        "ludo": "number",
+        "quiz": "number",
+        "snakes": "number"
+      },
+      "byStatus": {
+        "finished": "number",
+        "lobby": "number",
+        "playing": "number"
+      },
+      "generatedAt": "string",
+      "matchmakingQueues": {
+        "chess": "number",
+        "quiz": "number",
+        "snakes": "number"
+      },
+      "memoryRssMb": "number",
+      "serverUptimeSec": "number",
+      "totalBots": "number",
+      "totalConnectedHumans": "number",
+      "totalHumans": "number",
+      "totalPlayers": "number",
+      "totalRooms": "number"
+    },
+    "serverHealth": {
+      "activeGateway": "string",
+      "dbEngine": "string",
+      "memoryRssMb": "number",
+      "nodeVersion": "string",
+      "timestamp": "string",
+      "uptimeSec": "number"
+    },
+    "success": "boolean",
+    "usersSummary": {
+      "adminCount": "number",
+      "googleCount": "number",
+      "playerCount": "number",
+      "totalCoins": "number",
+      "totalDiamonds": "number",
+      "totalUsers": "number"
+    }
+  },
+  "GET /api/admin/rooms": {
+    "rooms": {
+      "$array": null
+    },
+    "success": "boolean",
+    "summary": {
+      "byGame": {
+        "chess": "number",
+        "ludo": "number",
+        "quiz": "number",
+        "snakes": "number"
+      },
+      "byStatus": {
+        "finished": "number",
+        "lobby": "number",
+        "playing": "number"
+      },
+      "generatedAt": "string",
+      "matchmakingQueues": {
+        "chess": "number",
+        "quiz": "number",
+        "snakes": "number"
+      },
+      "memoryRssMb": "number",
+      "serverUptimeSec": "number",
+      "totalBots": "number",
+      "totalConnectedHumans": "number",
+      "totalHumans": "number",
+      "totalPlayers": "number",
+      "totalRooms": "number"
+    }
+  },
+  "GET /api/admin/users": {
+    "items": {
+      "$array": {
+        "activeSessionsCount": "number",
+        "authType": "string",
+        "avatar": "string",
+        "coins": "number",
+        "createdAt": "string",
+        "diamonds": "number",
+        "email": "string",
+        "emailVerified": "boolean",
+        "equippedLudoSkin": "null",
+        "googleLinked": "boolean",
+        "hasPassword": "boolean",
+        "id": "string",
+        "inventory": {
+          "$map": null
+        },
+        "isAdmin": "boolean",
+        "itemPurchaseLimit": "number",
+        "itemPurchasesThisMonth": {
+          "blackholeShield": "number"
+        },
+        "matchesPlayed": "number",
+        "name": "string",
+        "ownedLudoSkins": {
+          "$array": null
+        },
+        "points": "number",
+        "referralBonusCoins": "number",
+        "referralCode": "string",
+        "referralCount": "number",
+        "referredBy": "null",
+        "role": "string",
+        "username": "string",
+        "wins": "number"
+      }
+    },
+    "page": "number",
+    "pageSize": "number",
+    "success": "boolean",
+    "summary": {
+      "adminCount": "number",
+      "googleCount": "number",
+      "playerCount": "number",
+      "totalCoins": "number",
+      "totalDiamonds": "number",
+      "totalUsers": "number"
+    },
+    "total": "number",
+    "totalPages": "number"
+  },
+  "GET /api/echo/companion": {
+    "companion": {
+      "affection": "number",
+      "affectionProgressPct": "number",
+      "ageDays": "number",
+      "ageMonths": "number",
+      "canEvolve": "boolean",
+      "cooldowns": {
+        "drink": "number",
+        "feed": "number",
+        "observe": "number",
+        "play": "number",
+        "talk": "number",
+        "walk": "number"
+      },
+      "createdAt": "string",
+      "daysUntilNextEvolution": "number",
+      "discoveredAt": "string",
+      "discoverySource": "string",
+      "eligibleEvolutionStage": "number",
+      "energy": "number",
+      "equippedAccessoryId": "null",
+      "equippedAnimationId": "null",
+      "equippedOutfitId": "null",
+      "evolution": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      },
+      "evolutionProgressPct": "number",
+      "evolutionStage": "number",
+      "growthScale": "number",
+      "happiness": "number",
+      "hunger": "number",
+      "id": "string",
+      "isHungry": "boolean",
+      "isPrimary": "boolean",
+      "isThirsty": "boolean",
+      "lastDrinkAt": "null",
+      "lastEnergyAt": "string",
+      "lastEvolvedAt": "null",
+      "lastFeedAt": "null",
+      "lastGiftAt": "null",
+      "lastHappinessAt": "string",
+      "lastHungerAt": "string",
+      "lastObserveAt": "null",
+      "lastPlayAt": "null",
+      "lastTalkAt": "null",
+      "lastThirstAt": "string",
+      "lastWalkAt": "null",
+      "level": "number",
+      "maxEnergy": "number",
+      "milestone": {
+        "key": "string",
+        "label": "string",
+        "minAffection": "number",
+        "order": "number",
+        "rewardCoins": "number"
+      },
+      "milestoneKey": "string",
+      "mood": "string",
+      "name": "string",
+      "nextEvolution": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      },
+      "nextMilestone": {
+        "key": "string",
+        "label": "string",
+        "memoryTemplateId": "string",
+        "minAffection": "number",
+        "order": "number",
+        "rewardCoins": "number"
+      },
+      "relationships": {
+        "$array": {
+          "affectionAtUnlock": "number",
+          "companionId": "string",
+          "id": "string",
+          "milestoneKey": "string",
+          "milestoneLabel": "string",
+          "unlockedAt": "string",
+          "userId": "string"
+        }
+      },
+      "species": {
+        "accentColor": "string",
+        "customImageUrl": "string",
+        "deletedAt": "null",
+        "description": "string",
+        "discoveryCondition": {
+          "type": "string"
+        },
+        "discoveryHint": "string",
+        "discoveryLocationId": "null",
+        "element": "string",
+        "id": "string",
+        "illustrationKey": "string",
+        "isActive": "boolean",
+        "isStarter": "boolean",
+        "lore": "string",
+        "name": "string",
+        "personality": "string",
+        "rarity": "string",
+        "sortOrder": "number",
+        "title": "string"
+      },
+      "speciesId": "string",
+      "thirst": "number",
+      "updatedAt": "string",
+      "userId": "string",
+      "xp": "number",
+      "xpProgressPct": "number",
+      "xpToNextLevel": "number"
+    },
+    "success": "boolean"
+  },
+  "GET /api/echo/profile": {
+    "activeExploration": "null",
+    "careItems": {
+      "$array": {
+        "affection": "number",
+        "energyRestore": "number",
+        "hungerRestore": "number",
+        "id": "string",
+        "label": "string",
+        "name": "string",
+        "thirstRestore": "number",
+        "type": "string",
+        "xp": "number"
+      }
+    },
+    "companion": "null",
+    "companionsCount": "number",
+    "customization": {
+      "backgroundItemId": "null",
+      "decorationItemId": "null",
+      "furnitureItemId": "null",
+      "habitatId": "string",
+      "lightingItemId": "null",
+      "memoryFrameId": "null",
+      "memoryThemeId": "null",
+      "plantItemId": "null",
+      "updatedAt": "string",
+      "userId": "string",
+      "weatherItemId": "null"
+    },
+    "evolutionStages": {
+      "$array": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      }
+    },
+    "player": {
+      "animationsEnabled": "boolean",
+      "createdAt": "string",
+      "dailyStreak": "number",
+      "lastActiveDate": "string",
+      "onboarded": "boolean",
+      "primaryCompanionId": "null",
+      "soundEnabled": "boolean",
+      "totalExplorations": "number",
+      "totalMemories": "number",
+      "updatedAt": "string",
+      "userId": "string"
+    },
+    "settings": {
+      "affectionMultiplier": "number",
+      "enabled": "boolean",
+      "giftCoinsCost": "number",
+      "maxActiveExplorations": "number",
+      "observeCooldownSeconds": "number",
+      "playCooldownSeconds": "number",
+      "seasonalEventActive": "boolean",
+      "seasonalEventName": "string",
+      "talkCooldownSeconds": "number",
+      "updatedAt": "string",
+      "updatedBy": "null",
+      "walkCooldownSeconds": "number",
+      "xpMultiplier": "number"
+    },
+    "starterSpecies": {
+      "$array": {
+        "accentColor": "string",
+        "customImageUrl": "string",
+        "deletedAt": "null",
+        "description": "string",
+        "discoveryCondition": {
+          "locationId?": "string",
+          "type": "string"
+        },
+        "discoveryHint": "string",
+        "discoveryLocationId": "string",
+        "element": "string",
+        "id": "string",
+        "illustrationKey": "string",
+        "isActive": "boolean",
+        "isStarter": "boolean",
+        "lore": "string",
+        "name": "string",
+        "personality": "string",
+        "rarity": "string",
+        "sortOrder": "number",
+        "title": "string"
+      }
+    },
+    "success": "boolean",
+    "wallet": {
+      "coins": "number",
+      "diamonds": "number",
+      "user": {
+        "authType": "string",
+        "avatar": "string",
+        "coins": "number",
+        "diamonds": "number",
+        "email": "string",
+        "emailVerified": "boolean",
+        "equippedLudoSkin": "null",
+        "id": "string",
+        "inventory": {
+          "blackholeShield": "number"
+        },
+        "isAdmin": "boolean",
+        "itemPurchaseLimit": "number",
+        "itemPurchasesThisMonth": {
+          "blackholeShield": "number"
+        },
+        "name": "string",
+        "ownedLudoSkins": {
+          "$array": null
+        },
+        "points": "number",
+        "referralBonusCoins": "number",
+        "referralCode": "string",
+        "referralCount": "number",
+        "referredBy": "null",
+        "role": "string",
+        "username": "string"
+      }
+    }
+  },
+  "GET /api/economy/skins": {
+    "equippedSkinId": "null",
+    "skinEquipLocked": "boolean",
+    "skins": {
+      "$array": {
+        "accentColor": "string",
+        "assetKey": "string",
+        "createdAt": "string",
+        "description": "string",
+        "equipped": "boolean",
+        "expiresAt": "null",
+        "grantSource": "null",
+        "id": "string",
+        "imageUrl": "string",
+        "isActive": "boolean",
+        "isTemporary": "boolean",
+        "name": "string",
+        "owned": "boolean",
+        "previewUrl": "string",
+        "priceDiamonds": "number",
+        "purchasedAt": "null",
+        "rarity": "string",
+        "skillDetails": {
+          "$array": {
+            "description": "string",
+            "icon": "string",
+            "id": "string",
+            "label": "string"
+          }
+        },
+        "skills": {
+          "$array": {
+            "charges": "number",
+            "id": "string",
+            "max?": "number"
+          }
+        },
+        "sortOrder": "number",
+        "updatedAt": "string"
+      }
+    },
+    "success": "boolean",
+    "wallet": {
+      "balance": "number",
+      "coins": "number",
+      "diamonds": "number",
+      "equippedLudoSkin": "null",
+      "ownedSkinCount": "number",
+      "settings": {
+        "coinsPerDiamond": "number",
+        "conversionEnabled": "boolean",
+        "maxConvertDiamonds": "number",
+        "minConvertDiamonds": "number",
+        "updatedAt": "string",
+        "updatedBy": "null"
+      },
+      "totalAdminAdjusted": "number",
+      "totalConverted": "number",
+      "totalPurchased": "number",
+      "totalRefunded": "number",
+      "totalSpent": "number",
+      "userId": "string"
+    }
+  },
+  "GET /api/economy/skins/inventory": {
+    "equippedSkin": "null",
+    "equippedSkinId": "null",
+    "skins": {
+      "$array": null
+    },
+    "success": "boolean",
+    "wallet": {
+      "balance": "number",
+      "coins": "number",
+      "diamonds": "number",
+      "equippedLudoSkin": "null",
+      "ownedSkinCount": "number",
+      "settings": {
+        "coinsPerDiamond": "number",
+        "conversionEnabled": "boolean",
+        "maxConvertDiamonds": "number",
+        "minConvertDiamonds": "number",
+        "updatedAt": "string",
+        "updatedBy": "null"
+      },
+      "totalAdminAdjusted": "number",
+      "totalConverted": "number",
+      "totalPurchased": "number",
+      "totalRefunded": "number",
+      "totalSpent": "number",
+      "userId": "string"
+    }
+  },
+  "GET /api/economy/transactions": {
+    "conversions": {
+      "$array": {
+        "coinsReceived": "number",
+        "coinsSpent": "number",
+        "createdAt": "string",
+        "diamondsReceived": "number",
+        "diamondsSpent": "number",
+        "direction": "string",
+        "id": "string",
+        "idempotencyKey": "null",
+        "newCoins": "number",
+        "newDiamonds": "number",
+        "previousCoins": "number",
+        "previousDiamonds": "number",
+        "rateCoinsPerDiamond": "number",
+        "userId": "string"
+      }
+    },
+    "success": "boolean",
+    "transactions": {
+      "$array": {
+        "amount": "number",
+        "createdAt": "string",
+        "description": "string",
+        "id": "string",
+        "idempotencyKey": "null",
+        "metadata": {
+          "coinsSpent": "number",
+          "diamondsReceived": "number",
+          "direction": "string",
+          "rateCoinsPerDiamond": "number"
+        },
+        "newBalance": "number",
+        "previousBalance": "number",
+        "referenceId": "string",
+        "txType": "string",
+        "userId": "string"
+      }
+    },
+    "wallet": {
+      "balance": "number",
+      "coins": "number",
+      "diamonds": "number",
+      "equippedLudoSkin": "null",
+      "ownedSkinCount": "number",
+      "settings": {
+        "coinsPerDiamond": "number",
+        "conversionEnabled": "boolean",
+        "maxConvertDiamonds": "number",
+        "minConvertDiamonds": "number",
+        "updatedAt": "string",
+        "updatedBy": "null"
+      },
+      "totalAdminAdjusted": "number",
+      "totalConverted": "number",
+      "totalPurchased": "number",
+      "totalRefunded": "number",
+      "totalSpent": "number",
+      "userId": "string"
+    }
+  },
+  "GET /api/economy/wallet": {
+    "success": "boolean",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "blackholeShield": "number"
+      },
+      "isAdmin": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "blackholeShield": "number"
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    },
+    "wallet": {
+      "balance": "number",
+      "coins": "number",
+      "diamonds": "number",
+      "equippedLudoSkin": "null",
+      "ownedSkinCount": "number",
+      "settings": {
+        "coinsPerDiamond": "number",
+        "conversionEnabled": "boolean",
+        "maxConvertDiamonds": "number",
+        "minConvertDiamonds": "number",
+        "updatedAt": "string",
+        "updatedBy": "null"
+      },
+      "totalAdminAdjusted": "number",
+      "totalConverted": "number",
+      "totalPurchased": "number",
+      "totalRefunded": "number",
+      "totalSpent": "number",
+      "userId": "string"
+    }
+  },
+  "GET /api/friends": {
+    "friends": {
+      "$array": {
+        "avatar": "string",
+        "lastMessage": "null",
+        "name": "string",
+        "online": "boolean",
+        "userId": "string",
+        "username": "string"
+      }
+    },
+    "incoming": {
+      "$array": null
+    },
+    "outgoing": {
+      "$array": null
+    },
+    "success": "boolean"
+  },
+  "GET /api/friends/:userId/messages": {
+    "hasMore": "boolean",
+    "mediaEnabled": "boolean",
+    "messages": {
+      "$array": {
+        "createdAt": "string",
+        "id": "string",
+        "media": "null",
+        "pairKey": "string",
+        "recipient": {
+          "avatar": "string",
+          "name": "string",
+          "online": "boolean",
+          "userId": "string",
+          "username": "string"
+        },
+        "recipientId": "string",
+        "replyTo": "null",
+        "replyToId": "null",
+        "sender": {
+          "avatar": "string",
+          "name": "string",
+          "online": "boolean",
+          "userId": "string",
+          "username": "string"
+        },
+        "senderId": "string",
+        "text": "string",
+        "type": "string"
+      }
+    },
+    "success": "boolean"
+  },
+  "GET /api/groups": {
+    "groups": {
+      "$array": {
+        "avatar": "null",
+        "createdAt": "string",
+        "id": "string",
+        "lastMessage": {
+          "createdAt": "string",
+          "groupId": "string",
+          "id": "string",
+          "match": "null",
+          "media": "null",
+          "replyTo": "null",
+          "replyToId": "null",
+          "sender": {
+            "avatar": "string",
+            "name": "string",
+            "online": "boolean",
+            "userId": "string",
+            "username": "string"
+          },
+          "text": "string",
+          "type": "string"
+        },
+        "memberCount": "number",
+        "name": "string",
+        "role": "string"
+      }
+    },
+    "mediaEnabled": "boolean",
+    "success": "boolean"
+  },
+  "GET /api/referral/info": {
+    "history": {
+      "$array": null
+    },
+    "referralCode": "string",
+    "rewardCoins": "number",
+    "success": "boolean",
+    "totalCoinsEarned": "number",
+    "totalReferrals": "number"
+  },
+  "GET /api/topup/config": {
+    "clientKey": "string",
+    "gateway": "string",
+    "isConfigured": "boolean",
+    "isProduction": "boolean",
+    "merchantCode": "string",
+    "mode": "string",
+    "packages": {
+      "$array": {
+        "badge": "string",
+        "coins": "number",
+        "description": "string",
+        "diamonds": "number",
+        "formattedPrice": "string",
+        "icon": "string",
+        "id": "string",
+        "isActive": "boolean",
+        "name": "string",
+        "price": "number",
+        "sortOrder": "number",
+        "subtitle": "string"
+      }
+    },
+    "paymentMethods": {
+      "$array": {
+        "badge": "string",
+        "bank": "string",
+        "category": "string",
+        "categoryBadge?": "string",
+        "code": "string",
+        "description": "string",
+        "enabledPayments": {
+          "$array": "string"
+        },
+        "label": "string"
+      }
+    },
+    "snapJsUrl": "string",
+    "success": "boolean"
+  },
+  "GET /api/topup/history": {
+    "orders": {
+      "$array": {
+        "amountIdr": "number",
+        "bank": "string",
+        "coins": "number",
+        "createdAt": "string",
+        "diamonds": "number",
+        "gateway": "string",
+        "grossAmount": "number",
+        "id": "string",
+        "orderId": "string",
+        "packageId": "string",
+        "packageName": "string",
+        "paymentCategory": "string",
+        "paymentMethod": "string",
+        "paymentMethodName": "string",
+        "paymentUrl": "string",
+        "qrCodeUrl": "null",
+        "qrString": "null",
+        "reference": "string",
+        "status": "string",
+        "updatedAt": "string",
+        "userId": "string",
+        "vaNumber": "null"
+      }
+    },
+    "success": "boolean"
+  },
+  "GET /api/weekly-rewards/status": {
+    "campaign": {
+      "bannerUrl": "string",
+      "dailyResetTime": "string",
+      "dateKey": "string",
+      "description": "string",
+      "endAt": "null",
+      "id": "string",
+      "name": "string",
+      "nextResetAt": "string",
+      "publishedVersion": "number",
+      "startAt": "null",
+      "timezone": "string",
+      "weekEndDate": "string",
+      "weekStartDate": "string"
+    },
+    "canClaimSpin": "boolean",
+    "canClaimStreakDirect": "boolean",
+    "dailySpinState": "string",
+    "enabled": "boolean",
+    "eventState": "string",
+    "features": {
+      "$map": "boolean"
+    },
+    "mysteryBoxState": "string",
+    "mysteryBoxes": {
+      "$array": {
+        "canOpen": "boolean",
+        "description": "string",
+        "eligibilityType": "string",
+        "entitlements": "number",
+        "id": "string",
+        "imageUrl": "string",
+        "isActive": "boolean",
+        "lockReason": "string",
+        "maxClaimsPerPlayer": "number",
+        "name": "string",
+        "openedCount": "number",
+        "rarityTheme": "string",
+        "requiredStreakDays": "number",
+        "rewardsPreview": {
+          "$array": {
+            "icon": "string",
+            "id": "string",
+            "imageUrl": "string",
+            "name": "string",
+            "probability": "number",
+            "quantity": "number",
+            "rarity": "string",
+            "rewardType": "string"
+          }
+        },
+        "state": "string"
+      }
+    },
+    "recentClaims": {
+      "$array": null
+    },
+    "rouletteSlots": {
+      "$array": {
+        "description": "string",
+        "displayColor": "string",
+        "displayOrder": "number",
+        "icon": "string",
+        "id": "string",
+        "imageUrl": "string",
+        "name": "string",
+        "probability": "number",
+        "quantity": "number",
+        "rewardType": "string"
+      }
+    },
+    "success": "boolean",
+    "visible": "boolean",
+    "weeklyStreak": {
+      "bonusClaimed": "boolean",
+      "claimedToday": "boolean",
+      "completedCount": "number",
+      "completionBonus": "null",
+      "days": {
+        "$array": {
+          "claimed": "boolean",
+          "dayNumber": "number",
+          "description": "string",
+          "enabled": "boolean",
+          "icon": "string",
+          "imageUrl": "string",
+          "includesDailySpin": "boolean",
+          "isCurrent": "boolean",
+          "quantity": "number",
+          "rewardReference": "string",
+          "rewardType": "string"
+        }
+      },
+      "streakCompleted": "boolean"
+    },
+    "weeklyStreakState": "string"
+  },
+  "POST /api/echo/onboarding": {
+    "activeExploration": "null",
+    "alreadyOnboarded": "boolean",
+    "careItems": {
+      "$array": {
+        "affection": "number",
+        "energyRestore": "number",
+        "hungerRestore": "number",
+        "id": "string",
+        "label": "string",
+        "name": "string",
+        "thirstRestore": "number",
+        "type": "string",
+        "xp": "number"
+      }
+    },
+    "companion": {
+      "affection": "number",
+      "affectionProgressPct": "number",
+      "ageDays": "number",
+      "ageMonths": "number",
+      "canEvolve": "boolean",
+      "cooldowns": {
+        "drink": "number",
+        "feed": "number",
+        "observe": "number",
+        "play": "number",
+        "talk": "number",
+        "walk": "number"
+      },
+      "createdAt": "string",
+      "daysUntilNextEvolution": "number",
+      "discoveredAt": "string",
+      "discoverySource": "string",
+      "eligibleEvolutionStage": "number",
+      "energy": "number",
+      "equippedAccessoryId": "null",
+      "equippedAnimationId": "null",
+      "equippedOutfitId": "null",
+      "evolution": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      },
+      "evolutionProgressPct": "number",
+      "evolutionStage": "number",
+      "growthScale": "number",
+      "happiness": "number",
+      "hunger": "number",
+      "id": "string",
+      "isHungry": "boolean",
+      "isPrimary": "boolean",
+      "isThirsty": "boolean",
+      "lastDrinkAt": "null",
+      "lastEnergyAt": "string",
+      "lastEvolvedAt": "null",
+      "lastFeedAt": "null",
+      "lastGiftAt": "null",
+      "lastHappinessAt": "string",
+      "lastHungerAt": "string",
+      "lastObserveAt": "null",
+      "lastPlayAt": "null",
+      "lastTalkAt": "null",
+      "lastThirstAt": "string",
+      "lastWalkAt": "null",
+      "level": "number",
+      "maxEnergy": "number",
+      "milestone": {
+        "key": "string",
+        "label": "string",
+        "minAffection": "number",
+        "order": "number",
+        "rewardCoins": "number"
+      },
+      "milestoneKey": "string",
+      "mood": "string",
+      "name": "string",
+      "nextEvolution": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      },
+      "nextMilestone": {
+        "key": "string",
+        "label": "string",
+        "memoryTemplateId": "string",
+        "minAffection": "number",
+        "order": "number",
+        "rewardCoins": "number"
+      },
+      "relationships": {
+        "$array": {
+          "affectionAtUnlock": "number",
+          "companionId": "string",
+          "id": "string",
+          "milestoneKey": "string",
+          "milestoneLabel": "string",
+          "unlockedAt": "string",
+          "userId": "string"
+        }
+      },
+      "species": {
+        "accentColor": "string",
+        "customImageUrl": "string",
+        "deletedAt": "null",
+        "description": "string",
+        "discoveryCondition": {
+          "type": "string"
+        },
+        "discoveryHint": "string",
+        "discoveryLocationId": "null",
+        "element": "string",
+        "id": "string",
+        "illustrationKey": "string",
+        "isActive": "boolean",
+        "isStarter": "boolean",
+        "lore": "string",
+        "name": "string",
+        "personality": "string",
+        "rarity": "string",
+        "sortOrder": "number",
+        "title": "string"
+      },
+      "speciesId": "string",
+      "thirst": "number",
+      "updatedAt": "string",
+      "userId": "string",
+      "xp": "number",
+      "xpProgressPct": "number",
+      "xpToNextLevel": "number"
+    },
+    "companionsCount": "number",
+    "customization": {
+      "backgroundItemId": "null",
+      "decorationItemId": "null",
+      "furnitureItemId": "null",
+      "habitatId": "string",
+      "lightingItemId": "null",
+      "memoryFrameId": "null",
+      "memoryThemeId": "null",
+      "plantItemId": "null",
+      "updatedAt": "string",
+      "userId": "string",
+      "weatherItemId": "null"
+    },
+    "dialogue": "string",
+    "evolutionStages": {
+      "$array": {
+        "baseScale": "number",
+        "description": "string",
+        "key": "string",
+        "minDays": "number",
+        "minMonths": "number",
+        "name": "string",
+        "rewardCoins": "number",
+        "rewardXp": "number",
+        "stage": "number",
+        "title": "string"
+      }
+    },
+    "firstMemory": {
+      "artKey": "string",
+      "category": "string",
+      "companionId": "string",
+      "createdAt": "string",
+      "description": "string",
+      "id": "string",
+      "isFavorite": "boolean",
+      "locationId": "null",
+      "metadata": {
+        "companionName": "string"
+      },
+      "rarity": "string",
+      "speciesId": "string",
+      "templateId": "string",
+      "title": "string",
+      "userId": "string"
+    },
+    "player": {
+      "animationsEnabled": "boolean",
+      "createdAt": "string",
+      "dailyStreak": "number",
+      "lastActiveDate": "string",
+      "onboarded": "boolean",
+      "primaryCompanionId": "string",
+      "soundEnabled": "boolean",
+      "totalExplorations": "number",
+      "totalMemories": "number",
+      "updatedAt": "string",
+      "userId": "string"
+    },
+    "settings": {
+      "affectionMultiplier": "number",
+      "enabled": "boolean",
+      "giftCoinsCost": "number",
+      "maxActiveExplorations": "number",
+      "observeCooldownSeconds": "number",
+      "playCooldownSeconds": "number",
+      "seasonalEventActive": "boolean",
+      "seasonalEventName": "string",
+      "talkCooldownSeconds": "number",
+      "updatedAt": "string",
+      "updatedBy": "null",
+      "walkCooldownSeconds": "number",
+      "xpMultiplier": "number"
+    },
+    "starterSpecies": {
+      "$array": {
+        "accentColor": "string",
+        "customImageUrl": "string",
+        "deletedAt": "null",
+        "description": "string",
+        "discoveryCondition": {
+          "locationId?": "string",
+          "type": "string"
+        },
+        "discoveryHint": "string",
+        "discoveryLocationId": "string",
+        "element": "string",
+        "id": "string",
+        "illustrationKey": "string",
+        "isActive": "boolean",
+        "isStarter": "boolean",
+        "lore": "string",
+        "name": "string",
+        "personality": "string",
+        "rarity": "string",
+        "sortOrder": "number",
+        "title": "string"
+      }
+    },
+    "success": "boolean",
+    "wallet": {
+      "coins": "number",
+      "diamonds": "number",
+      "user": {
+        "authType": "string",
+        "avatar": "string",
+        "coins": "number",
+        "diamonds": "number",
+        "email": "string",
+        "emailVerified": "boolean",
+        "equippedLudoSkin": "null",
+        "id": "string",
+        "inventory": {
+          "blackholeShield": "number"
+        },
+        "isAdmin": "boolean",
+        "itemPurchaseLimit": "number",
+        "itemPurchasesThisMonth": {
+          "blackholeShield": "number"
+        },
+        "name": "string",
+        "ownedLudoSkins": {
+          "$array": null
+        },
+        "points": "number",
+        "referralBonusCoins": "number",
+        "referralCode": "string",
+        "referralCount": "number",
+        "referredBy": "null",
+        "role": "string",
+        "username": "string"
+      }
+    }
+  },
+  "POST /api/economy/convert": {
+    "conversion": {
+      "coinsReceived": "number",
+      "coinsSpent": "number",
+      "createdAt": "string",
+      "diamondsReceived": "number",
+      "diamondsSpent": "number",
+      "direction": "string",
+      "id": "string",
+      "idempotencyKey": "null",
+      "newCoins": "number",
+      "newDiamonds": "number",
+      "previousCoins": "number",
+      "previousDiamonds": "number",
+      "rateCoinsPerDiamond": "number",
+      "userId": "string"
+    },
+    "direction": "string",
+    "idempotentReplay": "boolean",
+    "success": "boolean",
+    "transaction": {
+      "amount": "number",
+      "createdAt": "string",
+      "description": "string",
+      "id": "string",
+      "idempotencyKey": "null",
+      "metadata": {
+        "coinsSpent": "number",
+        "diamondsReceived": "number",
+        "direction": "string",
+        "rateCoinsPerDiamond": "number"
+      },
+      "newBalance": "number",
+      "previousBalance": "number",
+      "referenceId": "string",
+      "txType": "string",
+      "userId": "string"
+    },
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "blackholeShield": "number"
+      },
+      "isAdmin": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "blackholeShield": "number"
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    },
+    "wallet": {
+      "balance": "number",
+      "coins": "number",
+      "diamonds": "number",
+      "equippedLudoSkin": "null",
+      "ownedSkinCount": "number",
+      "settings": {
+        "coinsPerDiamond": "number",
+        "conversionEnabled": "boolean",
+        "maxConvertDiamonds": "number",
+        "minConvertDiamonds": "number",
+        "updatedAt": "string",
+        "updatedBy": "null"
+      },
+      "totalAdminAdjusted": "number",
+      "totalConverted": "number",
+      "totalPurchased": "number",
+      "totalRefunded": "number",
+      "totalSpent": "number",
+      "userId": "string"
+    }
+  },
+  "POST /api/friends/:userId/accept": {
+    "success": "boolean"
+  },
+  "POST /api/friends/:userId/messages": {
+    "message": {
+      "createdAt": "string",
+      "id": "string",
+      "media": "null",
+      "pairKey": "string",
+      "recipient": {
+        "avatar": "string",
+        "name": "string",
+        "online": "boolean",
+        "userId": "string",
+        "username": "string"
+      },
+      "recipientId": "string",
+      "replyTo": "null",
+      "replyToId": "null",
+      "sender": {
+        "avatar": "string",
+        "name": "string",
+        "online": "boolean",
+        "userId": "string",
+        "username": "string"
+      },
+      "senderId": "string",
+      "text": "string",
+      "type": "string"
+    },
+    "success": "boolean"
+  },
+  "POST /api/friends/request": {
+    "status": "string",
+    "success": "boolean",
+    "user": {
+      "avatar": "string",
+      "name": "string",
+      "online": "boolean",
+      "userId": "string",
+      "username": "string"
+    }
+  },
+  "POST /api/groups": {
+    "group": {
+      "avatar": "null",
+      "createdAt": "string",
+      "id": "string",
+      "members": {
+        "$array": {
+          "avatar": "string",
+          "joinedAt": "string",
+          "name": "string",
+          "online": "boolean",
+          "role": "string",
+          "userId": "string",
+          "username": "string"
+        }
+      },
+      "name": "string",
+      "ownerId": "string",
+      "pendingInvites": {
+        "$array": null
+      },
+      "role": "string"
+    },
+    "success": "boolean"
+  },
+  "POST /api/shop/buy": {
+    "item": {
+      "badge": "string",
+      "badgeColor": "string",
+      "description": "string",
+      "game": "string",
+      "highlight": "string",
+      "icon": "string",
+      "id": "string",
+      "isActive": "boolean",
+      "kind": "string",
+      "name": "string",
+      "price": "number",
+      "protects": {
+        "$array": "string"
+      },
+      "sortOrder": "number",
+      "sound": "string",
+      "target": "null"
+    },
+    "message": "string",
+    "success": "boolean",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "blackholeShield": "number"
+      },
+      "isAdmin": "boolean",
+      "isLudoKing": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "blackholeShield": "number"
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  },
+  "POST /api/topup/create": {
+    "actions": {
+      "$array": null
+    },
+    "bank": "string",
+    "clientKey": "string",
+    "deeplinkUrl": "null",
+    "gateway": "string",
+    "isProduction": "boolean",
+    "isSimulation": "boolean",
+    "mode": "string",
+    "orderId": "string",
+    "package": {
+      "badge": "null",
+      "coins": "number",
+      "description": "string",
+      "diamonds": "number",
+      "formattedPrice": "string",
+      "icon": "string",
+      "id": "string",
+      "isActive": "boolean",
+      "name": "string",
+      "price": "number",
+      "sortOrder": "number",
+      "subtitle": "string"
+    },
+    "payment": {
+      "actions": {
+        "$array": null
+      },
+      "bank": "string",
+      "clientKey": "string",
+      "deeplinkUrl": "null",
+      "diamonds": "number",
+      "gateway": "string",
+      "grossAmount": "number",
+      "isProduction": "boolean",
+      "isSimulation": "boolean",
+      "mode": "string",
+      "orderId": "string",
+      "paymentCategory": "string",
+      "paymentMethod": "string",
+      "paymentMethodName": "string",
+      "paymentUrl": "string",
+      "qrCodeUrl": "null",
+      "qrString": "null",
+      "reference": "string",
+      "snapJsUrl": "string",
+      "snapToken": "string",
+      "status": "string",
+      "statusCode": "string",
+      "statusMessage": "string",
+      "success": "boolean",
+      "vaNumber": "null"
+    },
+    "paymentCategory": "string",
+    "paymentMethod": "string",
+    "paymentMethodName": "string",
+    "paymentUrl": "string",
+    "qrCodeUrl": "null",
+    "qrString": "null",
+    "reference": "string",
+    "snapJsUrl": "string",
+    "snapToken": "string",
+    "success": "boolean",
+    "vaNumber": "null"
+  },
+  "POST /api/topup/simulate": {
+    "coinsAwarded": "number",
+    "diamondsAwarded": "number",
+    "message": "string",
+    "order": {
+      "createdAt": "string",
+      "diamonds": "number",
+      "grossAmount": "number",
+      "orderId": "string",
+      "packageId": "string",
+      "paymentDetails": {
+        "actions": {
+          "$array": null
+        },
+        "bank": "string",
+        "clientKey": "string",
+        "deeplinkUrl": "null",
+        "diamonds": "number",
+        "gateway": "string",
+        "grossAmount": "number",
+        "isProduction": "boolean",
+        "isSimulation": "boolean",
+        "mode": "string",
+        "orderId": "string",
+        "paymentCategory": "string",
+        "paymentMethod": "string",
+        "paymentMethodName": "string",
+        "paymentUrl": "string",
+        "qrCodeUrl": "null",
+        "qrString": "null",
+        "reference": "string",
+        "snapJsUrl": "string",
+        "snapToken": "string",
+        "status": "string",
+        "statusCode": "string",
+        "statusMessage": "string",
+        "success": "boolean",
+        "vaNumber": "null"
+      },
+      "paymentType": "string",
+      "snapToken": "string",
+      "status": "string",
+      "updatedAt": "string",
+      "userId": "string"
+    },
+    "success": "boolean",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "$map": null
+      },
+      "isAdmin": "boolean",
+      "isLudoKing": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "$map": null
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  },
+  "POST /api/topup/verify": {
+    "message": "string",
+    "status": "string",
+    "success": "boolean"
+  }
+}

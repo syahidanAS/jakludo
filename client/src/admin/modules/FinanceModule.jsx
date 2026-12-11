@@ -7,9 +7,10 @@ import KpiCard from '../components/KpiCard';
 import Pagination from '../components/Pagination';
 import Badge, { statusBadgeTone } from '../components/Badge';
 import { formatDateTime, formatIdr, formatNumber } from '../utils/format';
+import CoinRulesPanel from './CoinRulesPanel';
 
 export default function FinanceModule({ onToast }) {
-  const [subTab, setSubTab] = useState('orders'); // 'orders' | 'ledger' | 'callbacks' | 'adjust'
+  const [subTab, setSubTab] = useState('orders'); // 'orders' | 'ledger' | 'callbacks' | 'adjust' | 'rules'
   const [summary, setSummary] = useState({});
 
   // Orders state
@@ -267,7 +268,8 @@ export default function FinanceModule({ onToast }) {
           { id: 'orders', label: 'Order Pembayaran' },
           { id: 'ledger', label: 'Ledger Mutasi Diamonds' },
           { id: 'callbacks', label: 'Log Webhook Gateway' },
-          { id: 'adjust', label: 'Penyesuaian Saldo & Refund' }
+          { id: 'adjust', label: 'Penyesuaian Saldo & Refund' },
+          { id: 'rules', label: 'Aturan Coins' }
         ].map(t => (
           <button
             key={t.id}
@@ -787,6 +789,9 @@ export default function FinanceModule({ onToast }) {
           </form>
         </section>
       )}
+
+      {/* TAB 5: ATURAN COINS PER GAME (B9) */}
+      {subTab === 'rules' && <CoinRulesPanel onToast={onToast} />}
 
       {/* Modal Detail Order */}
       <AdminModal

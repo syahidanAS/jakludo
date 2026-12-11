@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import AdminApp from './AdminApp';
 import './styles/admin.css';
+import './styles/economy.css';
 
 class AdminErrorBoundary extends React.Component {
   constructor(props) {

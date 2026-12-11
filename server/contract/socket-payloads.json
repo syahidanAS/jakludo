@@ -1,0 +1,1825 @@
+{
+  "ludo": {
+    "events": {
+      "room:chats": {
+        "$array": null
+      },
+      "room:joined": {
+        "code": "string",
+        "isLudoKing": "boolean",
+        "playerId": "string",
+        "reconnected": "boolean",
+        "sessionId": "string"
+      },
+      "room:member_joined": {
+        "avatar": "string",
+        "name": "string",
+        "playerId": "string",
+        "reconnected": "boolean"
+      },
+      "room:update": {
+        "animatingMove": "null",
+        "blackHoleShiftIn": "null",
+        "blackHoles": {
+          "$array": null
+        },
+        "code": "string",
+        "dice": "null",
+        "group": "null",
+        "history": {
+          "$array": {
+            "id": "number",
+            "text": "string",
+            "time": "string"
+          }
+        },
+        "host": "string",
+        "lastBlackHole": "null",
+        "lastBlackHoleShift": "null",
+        "lastCapture": "null",
+        "lastGoal": "null",
+        "lastItemEvent": "null",
+        "matchResult": "null",
+        "matchmaking": "null",
+        "message": "string",
+        "movable": {
+          "$array": null
+        },
+        "pawns": {
+          "$map": {
+            "$array": "number"
+          }
+        },
+        "pendingShield": "null",
+        "players": {
+          "$array": {
+            "autoPlayCount": "number",
+            "avatar": "string",
+            "color": "string",
+            "connected": "boolean",
+            "equippedSkin": "null",
+            "finishedCount?": "number",
+            "id": "string",
+            "isBot": "boolean",
+            "isHost": "boolean",
+            "isLudoKing": "boolean",
+            "isOut": "boolean",
+            "items?": {
+              "blackholeShield": {
+                "blocked": "null",
+                "count": "number",
+                "earned": "number",
+                "owned": "number"
+              },
+              "chessHint": {
+                "blocked": "string",
+                "count": "number",
+                "earned": "number",
+                "owned": "number"
+              },
+              "forceReturn": {
+                "blocked": "string",
+                "count": "number",
+                "earned": "number",
+                "owned": "number"
+              },
+              "quizHint": {
+                "blocked": "string",
+                "count": "number",
+                "earned": "number",
+                "owned": "number"
+              },
+              "universalShield": {
+                "blocked": "null",
+                "count": "number",
+                "earned": "number",
+                "owned": "number"
+              }
+            },
+            "left?": "boolean",
+            "name": "string",
+            "skinSkills": "null",
+            "userId": "string",
+            "username": "string"
+          }
+        },
+        "rolling": "boolean",
+        "settings": {
+          "blackHole": "boolean",
+          "blackHoleMode": "string",
+          "safeZones": "boolean"
+        },
+        "started": "boolean",
+        "turn": "number",
+        "turnClock": {
+          "id": "number",
+          "playerId": "string",
+          "remainingMs": "number",
+          "totalMs": "number"
+        },
+        "winner": "null"
+      },
+      "social:sync": {
+        "friends": {
+          "$array": null
+        },
+        "groups": {
+          "$array": null
+        },
+        "incoming": {
+          "$array": null
+        },
+        "invites": {
+          "$array": null
+        },
+        "mediaEnabled": "boolean",
+        "outgoing": {
+          "$array": null
+        }
+      }
+    },
+    "acks": {}
+  },
+  "chess": {
+    "events": {
+      "ChessMoveMade": {
+        "blackRemainingTimeMs": "number",
+        "blackTimeMs": "number",
+        "currentFen": "string",
+        "currentTurn": "string",
+        "fen": "string",
+        "inCheck": "boolean",
+        "matchId": "string",
+        "move": {
+          "blackRemainingMs": "number",
+          "captured": "null",
+          "color": "string",
+          "createdAt": "number",
+          "elapsedTimeMs": "number",
+          "fenAfter": "string",
+          "flags": "string",
+          "from": "string",
+          "isCheck": "boolean",
+          "isCheckmate": "boolean",
+          "moveNumber": "number",
+          "piece": "string",
+          "playerId": "string",
+          "ply": "number",
+          "promotion": "null",
+          "san": "string",
+          "to": "string",
+          "whiteRemainingMs": "number"
+        },
+        "moveVersion": "number",
+        "roomCode": "string",
+        "serverNow": "number",
+        "turn": "string",
+        "whiteRemainingTimeMs": "number",
+        "whiteTimeMs": "number"
+      },
+      "ClockUpdated": {
+        "blackRemainingTimeMs": "number",
+        "blackTimeMs": "number",
+        "lastMoveAt": "number",
+        "matchId": "string",
+        "roomCode": "string",
+        "serverNow": "number",
+        "turn": "string",
+        "whiteRemainingTimeMs": "number",
+        "whiteTimeMs": "number"
+      },
+      "MatchStarted": {
+        "blackPlayerId": "string",
+        "blackRemainingTimeMs": "number",
+        "currentFen": "string",
+        "currentTurn": "string",
+        "incrementSeconds": "number",
+        "initialFen": "string",
+        "matchId": "string",
+        "matchType": "string",
+        "roomCode": "string",
+        "startedAt": "number",
+        "timeControl": "string",
+        "whitePlayerId": "string",
+        "whiteRemainingTimeMs": "number"
+      },
+      "PlayerJoined": {
+        "avatar": "string",
+        "name": "string",
+        "roomCode": "string",
+        "userId": "string",
+        "username": "string"
+      },
+      "TurnChanged": {
+        "currentTurn": "string",
+        "matchId": "string",
+        "moveVersion": "number",
+        "roomCode": "string",
+        "serverNow": "number",
+        "turn": "string"
+      },
+      "chess:room:state": {
+        "chats": {
+          "$array": null
+        },
+        "code": "string",
+        "colorPreference": "string",
+        "groupId": "null",
+        "hostUserId": "string",
+        "id": "string",
+        "match": {
+          "blackPlayer": {
+            "avatar": "string",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "graceEndsAt": "null",
+            "isBot": "boolean",
+            "name": "string",
+            "rating": "number",
+            "ready": "boolean",
+            "userId": "string",
+            "username": "string"
+          },
+          "blackPlayerId": "string",
+          "blackRatingAfter": "null",
+          "blackRatingBefore": "number",
+          "blackRatingChange": "number",
+          "blackRemainingTimeMs": "number",
+          "blackTimeMs": "number",
+          "completedPayload": "null",
+          "currentFen": "string",
+          "currentTurn": "string",
+          "drawOffer": "null",
+          "fen": "string",
+          "finishedAt": "null",
+          "id": "string",
+          "inCheck": "boolean",
+          "incrementSeconds": "number",
+          "initialFen": "string",
+          "isCheckmate": "boolean",
+          "lastMove": {
+            "blackRemainingMs": "number",
+            "captured": "null",
+            "color": "string",
+            "createdAt": "number",
+            "elapsedTimeMs": "number",
+            "fenAfter": "string",
+            "flags": "string",
+            "from": "string",
+            "isCheck": "boolean",
+            "isCheckmate": "boolean",
+            "moveNumber": "number",
+            "piece": "string",
+            "playerId": "string",
+            "ply": "number",
+            "promotion": "null",
+            "san": "string",
+            "to": "string",
+            "whiteRemainingMs": "number"
+          },
+          "lastMoveAt": "number",
+          "matchType": "string",
+          "moveVersion": "number",
+          "moves": {
+            "$array": {
+              "blackRemainingMs": "number",
+              "captured": "null",
+              "color": "string",
+              "createdAt": "number",
+              "elapsedTimeMs": "number",
+              "fenAfter": "string",
+              "flags": "string",
+              "from": "string",
+              "isCheck": "boolean",
+              "isCheckmate": "boolean",
+              "moveNumber": "number",
+              "piece": "string",
+              "playerId": "string",
+              "ply": "number",
+              "promotion": "null",
+              "san": "string",
+              "to": "string",
+              "whiteRemainingMs": "number"
+            }
+          },
+          "nextMatchId": "null",
+          "rematchRequests": {
+            "$array": null
+          },
+          "result": "string",
+          "resultReason": "null",
+          "rewardCoins": "number",
+          "startedAt": "number",
+          "status": "string",
+          "terminationReason": "null",
+          "timeControl": "string",
+          "turn": "string",
+          "turnStartedAt": "number",
+          "whitePlayer": {
+            "avatar": "string",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "graceEndsAt": "null",
+            "isBot": "boolean",
+            "name": "string",
+            "rating": "number",
+            "ready": "boolean",
+            "userId": "string",
+            "username": "string"
+          },
+          "whitePlayerId": "string",
+          "whiteRatingAfter": "null",
+          "whiteRatingBefore": "number",
+          "whiteRatingChange": "number",
+          "whiteRemainingTimeMs": "number",
+          "whiteTimeMs": "number",
+          "winnerId": "null",
+          "winnerUserId": "null"
+        },
+        "myColor": "string",
+        "phase": "string",
+        "players": {
+          "$array": {
+            "avatar": "string",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "graceEndsAt": "null",
+            "isBot": "boolean",
+            "name": "string",
+            "rating": "number",
+            "ready": "boolean",
+            "userId": "string",
+            "username": "string"
+          }
+        },
+        "preferredSide": "string",
+        "rematchRequests": {
+          "$array": null
+        },
+        "serverNow": "number",
+        "source": "string",
+        "timeControl": "string"
+      }
+    },
+    "acks": {
+      "chess:move": {
+        "currentFen": "string",
+        "currentTurn": "string",
+        "inCheck": "boolean",
+        "move": {
+          "blackRemainingMs": "number",
+          "captured": "null",
+          "color": "string",
+          "createdAt": "number",
+          "elapsedTimeMs": "number",
+          "fenAfter": "string",
+          "flags": "string",
+          "from": "string",
+          "isCheck": "boolean",
+          "isCheckmate": "boolean",
+          "moveNumber": "number",
+          "piece": "string",
+          "playerId": "string",
+          "ply": "number",
+          "promotion": "null",
+          "san": "string",
+          "to": "string",
+          "whiteRemainingMs": "number"
+        },
+        "moveVersion": "number",
+        "ok": "boolean",
+        "result": "string",
+        "status": "string",
+        "terminationReason": "null"
+      },
+      "chess:player:ready": {
+        "ok": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "colorPreference": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": {
+            "blackPlayer": {
+              "avatar": "string",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "isBot": "boolean",
+              "name": "string",
+              "rating": "number",
+              "ready": "boolean",
+              "userId": "string",
+              "username": "string"
+            },
+            "blackPlayerId": "string",
+            "blackRatingAfter": "null",
+            "blackRatingBefore": "number",
+            "blackRatingChange": "number",
+            "blackRemainingTimeMs": "number",
+            "blackTimeMs": "number",
+            "completedPayload": "null",
+            "currentFen": "string",
+            "currentTurn": "string",
+            "drawOffer": "null",
+            "fen": "string",
+            "finishedAt": "null",
+            "id": "string",
+            "inCheck": "boolean",
+            "incrementSeconds": "number",
+            "initialFen": "string",
+            "isCheckmate": "boolean",
+            "lastMove": "null",
+            "lastMoveAt": "number",
+            "matchType": "string",
+            "moveVersion": "number",
+            "moves": {
+              "$array": null
+            },
+            "nextMatchId": "null",
+            "rematchRequests": {
+              "$array": null
+            },
+            "result": "string",
+            "resultReason": "null",
+            "rewardCoins": "number",
+            "startedAt": "number",
+            "status": "string",
+            "terminationReason": "null",
+            "timeControl": "string",
+            "turn": "string",
+            "turnStartedAt": "number",
+            "whitePlayer": {
+              "avatar": "string",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "isBot": "boolean",
+              "name": "string",
+              "rating": "number",
+              "ready": "boolean",
+              "userId": "string",
+              "username": "string"
+            },
+            "whitePlayerId": "string",
+            "whiteRatingAfter": "null",
+            "whiteRatingBefore": "number",
+            "whiteRatingChange": "number",
+            "whiteRemainingTimeMs": "number",
+            "whiteTimeMs": "number",
+            "winnerId": "null",
+            "winnerUserId": "null"
+          },
+          "myColor": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "avatar": "string",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "isBot": "boolean",
+              "name": "string",
+              "rating": "number",
+              "ready": "boolean",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "preferredSide": "string",
+          "rematchRequests": {
+            "$array": null
+          },
+          "serverNow": "number",
+          "source": "string",
+          "timeControl": "string"
+        }
+      },
+      "chess:room:create": {
+        "ok": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "colorPreference": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "myColor": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "avatar": "string",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "isBot": "boolean",
+              "name": "string",
+              "rating": "number",
+              "ready": "boolean",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "preferredSide": "string",
+          "rematchRequests": {
+            "$array": null
+          },
+          "serverNow": "number",
+          "source": "string",
+          "timeControl": "string"
+        },
+        "roomCode": "string"
+      },
+      "chess:room:join": {
+        "ok": "boolean",
+        "reconnected": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "colorPreference": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "myColor": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "avatar": "string",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "isBot": "boolean",
+              "name": "string",
+              "rating": "number",
+              "ready": "boolean",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "preferredSide": "string",
+          "rematchRequests": {
+            "$array": null
+          },
+          "serverNow": "number",
+          "source": "string",
+          "timeControl": "string"
+        },
+        "roomCode": "string"
+      }
+    }
+  },
+  "quiz": {
+    "events": {
+      "answer.submitted": {
+        "answered": "boolean",
+        "answeredAt": "number",
+        "matchId": "string",
+        "roomCode": "string",
+        "roundId": "string",
+        "roundNo": "number",
+        "slot": "number",
+        "userId": "string"
+      },
+      "game.started": {
+        "countdownEndsAt": "number",
+        "countdownMs": "number",
+        "matchId": "string",
+        "maxRounds": "number",
+        "players": {
+          "$array": {
+            "answeredCurrentRound": "boolean",
+            "avatar": "string",
+            "connected": "boolean",
+            "correctAnswers": "number",
+            "disconnectedAt": "null",
+            "graceEndsAt": "null",
+            "hintCount": "null",
+            "hp": "number",
+            "isBot": "boolean",
+            "maxHp": "number",
+            "monster": {
+              "active": "boolean",
+              "baseHp": "number",
+              "description": "string",
+              "element": "string",
+              "elementLabel": "string",
+              "id": "string",
+              "name": "string",
+              "sortOrder": "number"
+            },
+            "monsterId": "string",
+            "name": "string",
+            "ready": "boolean",
+            "slot": "number",
+            "userId": "string",
+            "username": "string"
+          }
+        },
+        "roomCode": "string",
+        "serverNow": "number"
+      },
+      "player.ready": {
+        "monsterId": "string",
+        "ready": "boolean",
+        "roomCode": "string",
+        "slot": "number",
+        "userId": "string"
+      },
+      "question.started": {
+        "matchId": "string",
+        "maxRounds": "number",
+        "question": {
+          "category": "string",
+          "categoryLabel": "string",
+          "deadlineAt": "number",
+          "difficulty": "string",
+          "durationMs": "number",
+          "id": "string",
+          "maxRounds": "number",
+          "options": {
+            "$array": "string"
+          },
+          "prompt": "string",
+          "roundNo": "number",
+          "startedAt": "number",
+          "topic": "string"
+        },
+        "roomCode": "string",
+        "roundId": "string",
+        "roundNo": "number",
+        "serverNow": "number"
+      },
+      "quiz:room:state": {
+        "chats": {
+          "$array": null
+        },
+        "code": "string",
+        "countdownEndsAt": "number",
+        "groupId": "null",
+        "hostUserId": "string",
+        "id": "string",
+        "match": {
+          "endReason": "null",
+          "finishedAt": "null",
+          "id": "string",
+          "lastRoundResult": "null",
+          "maxRounds": "number",
+          "myEliminatedOptions": {
+            "$array": null
+          },
+          "mySubmittedIndex": "number",
+          "question": {
+            "category": "string",
+            "categoryLabel": "string",
+            "deadlineAt": "number",
+            "difficulty": "string",
+            "durationMs": "number",
+            "id": "string",
+            "maxRounds": "number",
+            "options": {
+              "$array": "string"
+            },
+            "prompt": "string",
+            "roundNo": "number",
+            "startedAt": "number",
+            "topic": "string"
+          },
+          "rewardPoints": "number",
+          "roundNo": "number",
+          "startedAt": "number",
+          "status": "string",
+          "winnerUserId": "null"
+        },
+        "maxPlayers": "number",
+        "minPlayers": "number",
+        "phase": "string",
+        "players": {
+          "$array": {
+            "answeredCurrentRound": "boolean",
+            "avatar": "string",
+            "connected": "boolean",
+            "correctAnswers": "number",
+            "disconnectedAt": "null",
+            "graceEndsAt": "null",
+            "hintCount": "number",
+            "hp": "number",
+            "isBot": "boolean",
+            "maxHp": "number",
+            "monster": {
+              "active": "boolean",
+              "baseHp": "number",
+              "description": "string",
+              "element": "string",
+              "elementLabel": "string",
+              "id": "string",
+              "name": "string",
+              "sortOrder": "number"
+            },
+            "monsterId": "string",
+            "name": "string",
+            "ready": "boolean",
+            "slot": "number",
+            "userId": "string",
+            "username": "string"
+          }
+        },
+        "serverNow": "number",
+        "source": "string"
+      },
+      "room.created": {
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "countdownEndsAt": "null",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "maxPlayers": "number",
+          "minPlayers": "number",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "answeredCurrentRound": "boolean",
+              "avatar": "string",
+              "connected": "boolean",
+              "correctAnswers": "number",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "hintCount": "number",
+              "hp": "number",
+              "isBot": "boolean",
+              "maxHp": "number",
+              "monster": {
+                "active": "boolean",
+                "baseHp": "number",
+                "description": "string",
+                "element": "string",
+                "elementLabel": "string",
+                "id": "string",
+                "name": "string",
+                "sortOrder": "number"
+              },
+              "monsterId": "string",
+              "name": "string",
+              "ready": "boolean",
+              "slot": "number",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "serverNow": "number",
+          "source": "string"
+        },
+        "roomCode": "string"
+      },
+      "room.joined": {
+        "reconnected": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "countdownEndsAt": "null",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "maxPlayers": "number",
+          "minPlayers": "number",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "answeredCurrentRound": "boolean",
+              "avatar": "string",
+              "connected": "boolean",
+              "correctAnswers": "number",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "hintCount": "number",
+              "hp": "number",
+              "isBot": "boolean",
+              "maxHp": "number",
+              "monster": {
+                "active": "boolean",
+                "baseHp": "number",
+                "description": "string",
+                "element": "string",
+                "elementLabel": "string",
+                "id": "string",
+                "name": "string",
+                "sortOrder": "number"
+              },
+              "monsterId": "string",
+              "name": "string",
+              "ready": "boolean",
+              "slot": "number",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "serverNow": "number",
+          "source": "string"
+        },
+        "roomCode": "string",
+        "slot?": "number",
+        "userId?": "string"
+      }
+    },
+    "acks": {
+      "quiz:answer:submit": {
+        "ok": "boolean",
+        "roundId": "string",
+        "roundNo": "number",
+        "submittedIndex": "number"
+      },
+      "quiz:player:ready": {
+        "ok": "boolean",
+        "ready": "boolean"
+      },
+      "quiz:room:create": {
+        "code": "string",
+        "groupId": "null",
+        "ok": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "countdownEndsAt": "null",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "maxPlayers": "number",
+          "minPlayers": "number",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "answeredCurrentRound": "boolean",
+              "avatar": "string",
+              "connected": "boolean",
+              "correctAnswers": "number",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "hintCount": "number",
+              "hp": "number",
+              "isBot": "boolean",
+              "maxHp": "number",
+              "monster": {
+                "active": "boolean",
+                "baseHp": "number",
+                "description": "string",
+                "element": "string",
+                "elementLabel": "string",
+                "id": "string",
+                "name": "string",
+                "sortOrder": "number"
+              },
+              "monsterId": "string",
+              "name": "string",
+              "ready": "boolean",
+              "slot": "number",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "serverNow": "number",
+          "source": "string"
+        }
+      },
+      "quiz:room:join": {
+        "code": "string",
+        "ok": "boolean",
+        "reconnected": "boolean",
+        "room": {
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "countdownEndsAt": "null",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "match": "null",
+          "maxPlayers": "number",
+          "minPlayers": "number",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "answeredCurrentRound": "boolean",
+              "avatar": "string",
+              "connected": "boolean",
+              "correctAnswers": "number",
+              "disconnectedAt": "null",
+              "graceEndsAt": "null",
+              "hintCount": "number",
+              "hp": "number",
+              "isBot": "boolean",
+              "maxHp": "number",
+              "monster": {
+                "active": "boolean",
+                "baseHp": "number",
+                "description": "string",
+                "element": "string",
+                "elementLabel": "string",
+                "id": "string",
+                "name": "string",
+                "sortOrder": "number"
+              },
+              "monsterId": "string",
+              "name": "string",
+              "ready": "boolean",
+              "slot": "number",
+              "userId": "string",
+              "username": "string"
+            }
+          },
+          "serverNow": "number",
+          "source": "string"
+        }
+      }
+    }
+  },
+  "snakes": {
+    "events": {
+      "game.dice_rolled": {
+        "dice": "number",
+        "displayName": "string",
+        "playerId": "string",
+        "playerType": "string",
+        "roomCode": "string",
+        "roomId": "string",
+        "serverNow": "number",
+        "turnNumber": "number",
+        "userId": "string"
+      },
+      "game.player_moved": {
+        "color": "string",
+        "dice": "number",
+        "displayName": "string",
+        "extraTurn": "boolean",
+        "from": "number",
+        "ladder": "null",
+        "moved": "boolean",
+        "overshoot": "boolean",
+        "playerId": "string",
+        "playerType": "string",
+        "roomCode": "string",
+        "roomId": "string",
+        "serverNow": "number",
+        "snake": "null",
+        "stepPath": {
+          "$array": "number"
+        },
+        "stepTo": "number",
+        "threeSixesSkip": "boolean",
+        "to": "number",
+        "userId": "string"
+      },
+      "game.room_created": {
+        "players": {
+          "$array": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          }
+        },
+        "roomCode": "string",
+        "roomId": "string",
+        "roomType": "string",
+        "serverNow": "number"
+      },
+      "game.started": {
+        "currentTurnUserId": "string",
+        "firstTurnIndex": "number",
+        "firstTurnPlayerId": "string",
+        "firstTurnUserId": "string",
+        "players": {
+          "$array": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          }
+        },
+        "roomCode": "string",
+        "roomId": "string",
+        "roomType": "string",
+        "serverNow": "number",
+        "startedAt": "number",
+        "status": "string"
+      },
+      "game.turn_changed": {
+        "currentDisplayName": "string",
+        "currentPlayerId": "string",
+        "currentPlayerType": "string",
+        "currentTurnUserId": "string",
+        "currentUserId": "string",
+        "deadlineAt": "number",
+        "remainingMs": "number",
+        "roomCode": "string",
+        "roomId": "string",
+        "serverNow": "number",
+        "turnIndex": "number",
+        "turnNumber": "number"
+      },
+      "matchmaking.cancelled": {
+        "message": "string",
+        "queueId": "null",
+        "reason": "string",
+        "serverNow": "number"
+      },
+      "snakes:room:state": {
+        "boardConfig": {
+          "gridSize": "number",
+          "ladders": {
+            "4": "number",
+            "9": "number",
+            "20": "number",
+            "28": "number",
+            "40": "number",
+            "51": "number",
+            "63": "number",
+            "71": "number"
+          },
+          "size": "number",
+          "snakes": {
+            "17": "number",
+            "54": "number",
+            "62": "number",
+            "64": "number",
+            "87": "number",
+            "93": "number",
+            "95": "number",
+            "99": "number"
+          }
+        },
+        "chats": {
+          "$array": null
+        },
+        "code": "string",
+        "currentTurn": "string",
+        "currentTurnPlayer": {
+          "autoTimeoutCount": "number",
+          "avatar": "string",
+          "botId": "null",
+          "bot_id": "null",
+          "color": "string",
+          "connected": "boolean",
+          "difficulty": "null",
+          "disconnectedAt": "null",
+          "display_name": "string",
+          "graceEndsAt": "null",
+          "id": "string",
+          "isBot": "boolean",
+          "name": "string",
+          "playerOrder": "number",
+          "playerType": "string",
+          "player_order": "number",
+          "player_type": "string",
+          "position": "number",
+          "ready": "boolean",
+          "status": "string",
+          "userId": "string",
+          "user_id": "string",
+          "username": "string"
+        },
+        "currentTurnPlayerId": "string",
+        "currentTurnUserId": "string",
+        "durationSeconds": "number",
+        "finishReason": "null",
+        "finishedAt": "null",
+        "gameId": "string",
+        "groupId": "null",
+        "hostUserId": "string",
+        "id": "string",
+        "isMyTurn": "boolean",
+        "lastRoll": {
+          "autoTimeoutCount": "number",
+          "color": "string",
+          "dice": "number",
+          "displayName": "string",
+          "extraTurn": "boolean",
+          "from": "number",
+          "id": "string",
+          "isAutoTimeout": "boolean",
+          "isWin": "boolean",
+          "ladder": "null",
+          "moved": "boolean",
+          "overshoot": "boolean",
+          "playerId": "string",
+          "playerType": "string",
+          "snake": "null",
+          "stepPath": {
+            "$array": "number"
+          },
+          "stepTo": "number",
+          "threeSixesSkip": "boolean",
+          "timestamp": "number",
+          "to": "number",
+          "turnNumber": "number",
+          "userId": "string"
+        },
+        "maxPlayers": "number",
+        "moveLog": {
+          "$array": {
+            "color": "string",
+            "dice": "number",
+            "displayName": "string",
+            "extraTurn": "boolean",
+            "from": "number",
+            "id": "string",
+            "ladder": "null",
+            "overshoot": "boolean",
+            "snake": "null",
+            "stepTo": "number",
+            "threeSixesSkip": "boolean",
+            "to": "number"
+          }
+        },
+        "myColor": "string",
+        "myPlayerId": "string",
+        "opponentType": "string",
+        "phase": "string",
+        "players": {
+          "$array": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          }
+        },
+        "rematchVotes": {
+          "$array": null
+        },
+        "rewardCoins": "number",
+        "roomCode": "string",
+        "roomType": "string",
+        "serverNow": "number",
+        "startedAt": "number",
+        "status": "string",
+        "turnClock": {
+          "deadlineAt": "number",
+          "id": "string",
+          "remainingMs": "number",
+          "totalMs": "number"
+        },
+        "turnIndex": "number",
+        "turnNumber": "number",
+        "winner": "null",
+        "winnerPlayerId": "null",
+        "winnerUserId": "null"
+      }
+    },
+    "acks": {
+      "snakes:roll": {
+        "finished": "boolean",
+        "ok": "boolean",
+        "roll": {
+          "autoTimeoutCount": "number",
+          "color": "string",
+          "dice": "number",
+          "displayName": "string",
+          "extraTurn": "boolean",
+          "from": "number",
+          "id": "string",
+          "isAutoTimeout": "boolean",
+          "isWin": "boolean",
+          "ladder": "null",
+          "moved": "boolean",
+          "overshoot": "boolean",
+          "playerId": "string",
+          "playerType": "string",
+          "snake": "null",
+          "stepPath": {
+            "$array": "number"
+          },
+          "stepTo": "number",
+          "threeSixesSkip": "boolean",
+          "timestamp": "number",
+          "to": "number",
+          "turnNumber": "number",
+          "userId": "string"
+        },
+        "room": {
+          "boardConfig": {
+            "gridSize": "number",
+            "ladders": {
+              "4": "number",
+              "9": "number",
+              "20": "number",
+              "28": "number",
+              "40": "number",
+              "51": "number",
+              "63": "number",
+              "71": "number"
+            },
+            "size": "number",
+            "snakes": {
+              "17": "number",
+              "54": "number",
+              "62": "number",
+              "64": "number",
+              "87": "number",
+              "93": "number",
+              "95": "number",
+              "99": "number"
+            }
+          },
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "currentTurn": "string",
+          "currentTurnPlayer": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          },
+          "currentTurnPlayerId": "string",
+          "currentTurnUserId": "string",
+          "durationSeconds": "number",
+          "finishReason": "null",
+          "finishedAt": "null",
+          "gameId": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "isMyTurn": "boolean",
+          "lastRoll": {
+            "autoTimeoutCount": "number",
+            "color": "string",
+            "dice": "number",
+            "displayName": "string",
+            "extraTurn": "boolean",
+            "from": "number",
+            "id": "string",
+            "isAutoTimeout": "boolean",
+            "isWin": "boolean",
+            "ladder": "null",
+            "moved": "boolean",
+            "overshoot": "boolean",
+            "playerId": "string",
+            "playerType": "string",
+            "snake": "null",
+            "stepPath": {
+              "$array": "number"
+            },
+            "stepTo": "number",
+            "threeSixesSkip": "boolean",
+            "timestamp": "number",
+            "to": "number",
+            "turnNumber": "number",
+            "userId": "string"
+          },
+          "maxPlayers": "number",
+          "moveLog": {
+            "$array": {
+              "color": "string",
+              "dice": "number",
+              "displayName": "string",
+              "extraTurn": "boolean",
+              "from": "number",
+              "id": "string",
+              "ladder": "null",
+              "overshoot": "boolean",
+              "snake": "null",
+              "stepTo": "number",
+              "threeSixesSkip": "boolean",
+              "to": "number"
+            }
+          },
+          "myColor": "string",
+          "myPlayerId": "string",
+          "opponentType": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "autoTimeoutCount": "number",
+              "avatar": "string",
+              "botId": "null",
+              "bot_id": "null",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "display_name": "string",
+              "graceEndsAt": "null",
+              "id": "string",
+              "isBot": "boolean",
+              "name": "string",
+              "playerOrder": "number",
+              "playerType": "string",
+              "player_order": "number",
+              "player_type": "string",
+              "position": "number",
+              "ready": "boolean",
+              "status": "string",
+              "userId": "string",
+              "user_id": "string",
+              "username": "string"
+            }
+          },
+          "rematchVotes": {
+            "$array": null
+          },
+          "rewardCoins": "number",
+          "roomCode": "string",
+          "roomType": "string",
+          "serverNow": "number",
+          "startedAt": "number",
+          "status": "string",
+          "turnClock": {
+            "deadlineAt": "number",
+            "id": "string",
+            "remainingMs": "number",
+            "totalMs": "number"
+          },
+          "turnIndex": "number",
+          "turnNumber": "number",
+          "winner": "null",
+          "winnerPlayerId": "null",
+          "winnerUserId": "null"
+        }
+      },
+      "snakes:room:create": {
+        "ok": "boolean",
+        "room": {
+          "boardConfig": {
+            "gridSize": "number",
+            "ladders": {
+              "4": "number",
+              "9": "number",
+              "20": "number",
+              "28": "number",
+              "40": "number",
+              "51": "number",
+              "63": "number",
+              "71": "number"
+            },
+            "size": "number",
+            "snakes": {
+              "17": "number",
+              "54": "number",
+              "62": "number",
+              "64": "number",
+              "87": "number",
+              "93": "number",
+              "95": "number",
+              "99": "number"
+            }
+          },
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "currentTurn": "string",
+          "currentTurnPlayer": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          },
+          "currentTurnPlayerId": "string",
+          "currentTurnUserId": "string",
+          "durationSeconds": "number",
+          "finishReason": "null",
+          "finishedAt": "null",
+          "gameId": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "isMyTurn": "boolean",
+          "lastRoll": "null",
+          "maxPlayers": "number",
+          "moveLog": {
+            "$array": null
+          },
+          "myColor": "string",
+          "myPlayerId": "string",
+          "opponentType": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "autoTimeoutCount": "number",
+              "avatar": "string",
+              "botId": "null",
+              "bot_id": "null",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "display_name": "string",
+              "graceEndsAt": "null",
+              "id": "string",
+              "isBot": "boolean",
+              "name": "string",
+              "playerOrder": "number",
+              "playerType": "string",
+              "player_order": "number",
+              "player_type": "string",
+              "position": "number",
+              "ready": "boolean",
+              "status": "string",
+              "userId": "string",
+              "user_id": "string",
+              "username": "string"
+            }
+          },
+          "rematchVotes": {
+            "$array": null
+          },
+          "rewardCoins": "number",
+          "roomCode": "string",
+          "roomType": "string",
+          "serverNow": "number",
+          "startedAt": "null",
+          "status": "string",
+          "turnClock": "null",
+          "turnIndex": "number",
+          "turnNumber": "number",
+          "winner": "null",
+          "winnerPlayerId": "null",
+          "winnerUserId": "null"
+        },
+        "roomCode": "string",
+        "roomId": "string"
+      },
+      "snakes:room:join": {
+        "ok": "boolean",
+        "room": {
+          "boardConfig": {
+            "gridSize": "number",
+            "ladders": {
+              "4": "number",
+              "9": "number",
+              "20": "number",
+              "28": "number",
+              "40": "number",
+              "51": "number",
+              "63": "number",
+              "71": "number"
+            },
+            "size": "number",
+            "snakes": {
+              "17": "number",
+              "54": "number",
+              "62": "number",
+              "64": "number",
+              "87": "number",
+              "93": "number",
+              "95": "number",
+              "99": "number"
+            }
+          },
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "currentTurn": "string",
+          "currentTurnPlayer": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          },
+          "currentTurnPlayerId": "string",
+          "currentTurnUserId": "string",
+          "durationSeconds": "number",
+          "finishReason": "null",
+          "finishedAt": "null",
+          "gameId": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "isMyTurn": "boolean",
+          "lastRoll": "null",
+          "maxPlayers": "number",
+          "moveLog": {
+            "$array": null
+          },
+          "myColor": "string",
+          "myPlayerId": "string",
+          "opponentType": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "autoTimeoutCount": "number",
+              "avatar": "string",
+              "botId": "null",
+              "bot_id": "null",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "display_name": "string",
+              "graceEndsAt": "null",
+              "id": "string",
+              "isBot": "boolean",
+              "name": "string",
+              "playerOrder": "number",
+              "playerType": "string",
+              "player_order": "number",
+              "player_type": "string",
+              "position": "number",
+              "ready": "boolean",
+              "status": "string",
+              "userId": "string",
+              "user_id": "string",
+              "username": "string"
+            }
+          },
+          "rematchVotes": {
+            "$array": null
+          },
+          "rewardCoins": "number",
+          "roomCode": "string",
+          "roomType": "string",
+          "serverNow": "number",
+          "startedAt": "null",
+          "status": "string",
+          "turnClock": "null",
+          "turnIndex": "number",
+          "turnNumber": "number",
+          "winner": "null",
+          "winnerPlayerId": "null",
+          "winnerUserId": "null"
+        },
+        "roomCode": "string",
+        "roomId": "string"
+      },
+      "snakes:room:start": {
+        "ok": "boolean",
+        "room": {
+          "boardConfig": {
+            "gridSize": "number",
+            "ladders": {
+              "4": "number",
+              "9": "number",
+              "20": "number",
+              "28": "number",
+              "40": "number",
+              "51": "number",
+              "63": "number",
+              "71": "number"
+            },
+            "size": "number",
+            "snakes": {
+              "17": "number",
+              "54": "number",
+              "62": "number",
+              "64": "number",
+              "87": "number",
+              "93": "number",
+              "95": "number",
+              "99": "number"
+            }
+          },
+          "chats": {
+            "$array": null
+          },
+          "code": "string",
+          "currentTurn": "string",
+          "currentTurnPlayer": {
+            "autoTimeoutCount": "number",
+            "avatar": "string",
+            "botId": "null",
+            "bot_id": "null",
+            "color": "string",
+            "connected": "boolean",
+            "difficulty": "null",
+            "disconnectedAt": "null",
+            "display_name": "string",
+            "graceEndsAt": "null",
+            "id": "string",
+            "isBot": "boolean",
+            "name": "string",
+            "playerOrder": "number",
+            "playerType": "string",
+            "player_order": "number",
+            "player_type": "string",
+            "position": "number",
+            "ready": "boolean",
+            "status": "string",
+            "userId": "string",
+            "user_id": "string",
+            "username": "string"
+          },
+          "currentTurnPlayerId": "string",
+          "currentTurnUserId": "string",
+          "durationSeconds": "number",
+          "finishReason": "null",
+          "finishedAt": "null",
+          "gameId": "string",
+          "groupId": "null",
+          "hostUserId": "string",
+          "id": "string",
+          "isMyTurn": "boolean",
+          "lastRoll": "null",
+          "maxPlayers": "number",
+          "moveLog": {
+            "$array": null
+          },
+          "myColor": "string",
+          "myPlayerId": "string",
+          "opponentType": "string",
+          "phase": "string",
+          "players": {
+            "$array": {
+              "autoTimeoutCount": "number",
+              "avatar": "string",
+              "botId": "null",
+              "bot_id": "null",
+              "color": "string",
+              "connected": "boolean",
+              "difficulty": "null",
+              "disconnectedAt": "null",
+              "display_name": "string",
+              "graceEndsAt": "null",
+              "id": "string",
+              "isBot": "boolean",
+              "name": "string",
+              "playerOrder": "number",
+              "playerType": "string",
+              "player_order": "number",
+              "player_type": "string",
+              "position": "number",
+              "ready": "boolean",
+              "status": "string",
+              "userId": "string",
+              "user_id": "string",
+              "username": "string"
+            }
+          },
+          "rematchVotes": {
+            "$array": null
+          },
+          "rewardCoins": "number",
+          "roomCode": "string",
+          "roomType": "string",
+          "serverNow": "number",
+          "startedAt": "number",
+          "status": "string",
+          "turnClock": {
+            "deadlineAt": "number",
+            "id": "string",
+            "remainingMs": "number",
+            "totalMs": "number"
+          },
+          "turnIndex": "number",
+          "turnNumber": "number",
+          "winner": "null",
+          "winnerPlayerId": "null",
+          "winnerUserId": "null"
+        },
+        "roomCode": "string",
+        "roomId": "string"
+      }
+    }
+  }
+}

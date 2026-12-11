@@ -1,0 +1,73 @@
+/* Panel ekonomi Toko (EconomyModule). Dipindah dari CSS pemain: tampilan dasar memakai kelas adm-* dari admin.css. */
+
+.adm-form-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.adm-econ-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+  padding-bottom: 8px;
+  font-size: 13px;
+  color: var(--adm-text);
+  cursor: pointer;
+}
+
+.adm-econ-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--adm-brand);
+}
+
+.adm-econ-plus {
+  color: var(--adm-success);
+  font-weight: 700;
+}
+
+.adm-econ-minus {
+  color: var(--adm-danger);
+  font-weight: 700;
+}
+
+/* Pilihan skill skin di form: centang skill, lalu atur parameternya */
+.adm-econ-skills {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+}
+
+.adm-econ-skills legend {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-text-2);
+}
+
+.adm-econ-skill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+}
+
+.adm-econ-skill .adm-econ-check {
+  min-width: 190px;
+}
+
+.adm-econ-skill__param {
+  display: grid;
+  gap: 4px;
+  width: 120px;
+}
+
+@media (max-width: 640px) {
+  .adm-econ-skill__param {
+    width: 100%;
+  }
+}

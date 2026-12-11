@@ -11,7 +11,7 @@ import {
   START_TILES,
   TRACK_COORDS,
   getPawnCoord
-} from '../../boardConstants';
+} from '../../features/ludo';
 
 const DEFAULT_CHESS_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const CHESS_FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];

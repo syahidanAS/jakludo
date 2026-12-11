@@ -1,0 +1,9 @@
+[
+  "adminSpectator.handleWatchLeave",
+  "social.detachSocket",
+  "quiz.handleDisconnect",
+  "chess.handleDisconnect",
+  "snakes.handleDisconnect",
+  "echoRace.handleDisconnect",
+  "lobby.handleDeparture"
+]

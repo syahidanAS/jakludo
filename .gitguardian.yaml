@@ -1,0 +1,11 @@
+# Konfigurasi GitGuardian (ggshield dan GitGuardian Security Checks di PR).
+# Password di file tes adalah milik akun dummy yang dibuat di folder data atau database tes sekali pakai,
+# bukan kredensial sungguhan, jadi path tes dikecualikan dari deteksi secret.
+version: 2
+
+secret:
+  ignored_paths:
+    - "**/*.test.js"
+    - "server/testing/**"
+    - "server/modules/*/fixtures/**"
+    - "server/modules/*/*/fixtures/**"

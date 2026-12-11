@@ -1,0 +1,90 @@
+
+
+/* ---------- Google Auth ---------- */
+
+.google-auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.google-gis-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn--google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--ink-line);
+  box-shadow: var(--lift-1);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.btn--google:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn--google:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.google-help-card {
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border: 1px dashed var(--ink-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.google-help-card code {
+  font-family: monospace;
+  font-size: 0.85em;
+  background: var(--surface-3);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.auth__recaptcha-notice {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  text-align: center;
+  margin-top: var(--space-2);
+  line-height: 1.4;
+}
+
+.auth__recaptcha-notice a {
+  color: var(--brand-text);
+  text-decoration: underline;
+}

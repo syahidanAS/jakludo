@@ -1,0 +1,158 @@
+{
+  "GET /api/auth/me": {
+    "success": "boolean",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "$map": null
+      },
+      "isAdmin": "boolean",
+      "isLudoKing": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "$map": null
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  },
+  "GET /api/leaderboard": {
+    "leaderboard": {
+      "$array": {
+        "authType": "string",
+        "avatar": "string",
+        "isLudoKing": "boolean",
+        "matchesPlayed": "number",
+        "name": "string",
+        "points": "number",
+        "rank": "number",
+        "userId": "string",
+        "username": "string",
+        "winRate": "number",
+        "wins": "number"
+      }
+    },
+    "ludoKing": "null",
+    "success": "boolean"
+  },
+  "GET /api/shop/items": {
+    "items": {
+      "$array": {
+        "badge": "string",
+        "badgeColor": "string",
+        "description": "string",
+        "game": "string",
+        "highlight": "string",
+        "icon": "string",
+        "id": "string",
+        "isActive": "boolean",
+        "kind": "string",
+        "name": "string",
+        "price": "number",
+        "protects": {
+          "$array": "string"
+        },
+        "sortOrder": "number",
+        "sound": "string",
+        "target": "string"
+      }
+    },
+    "success": "boolean"
+  },
+  "GET /health": {
+    "chessRooms": "number",
+    "db": "string",
+    "emailQueue": {
+      "failed": "number",
+      "pending": "number"
+    },
+    "ok": "boolean",
+    "quizRooms": "number",
+    "rooms": "number",
+    "snakesRooms": "number"
+  },
+  "POST /api/auth/login": {
+    "success": "boolean",
+    "token": "string",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "$map": null
+      },
+      "isAdmin": "boolean",
+      "isLudoKing": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "$map": null
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  },
+  "POST /api/auth/register": {
+    "success": "boolean",
+    "token": "string",
+    "user": {
+      "authType": "string",
+      "avatar": "string",
+      "coins": "number",
+      "diamonds": "number",
+      "email": "string",
+      "emailVerified": "boolean",
+      "equippedLudoSkin": "null",
+      "id": "string",
+      "inventory": {
+        "$map": null
+      },
+      "isAdmin": "boolean",
+      "isLudoKing": "boolean",
+      "itemPurchaseLimit": "number",
+      "itemPurchasesThisMonth": {
+        "$map": null
+      },
+      "name": "string",
+      "ownedLudoSkins": {
+        "$array": null
+      },
+      "points": "number",
+      "referralBonusCoins": "number",
+      "referralCode": "string",
+      "referralCount": "number",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  }
+}

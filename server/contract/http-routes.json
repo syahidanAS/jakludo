@@ -1,0 +1,2153 @@
+[
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "query"
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "expressInit"
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "<anonymous>"
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "jsonParser"
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "urlencodedParser"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/health",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/auth/check-availability",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/register",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/register-basic",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/auth/verify-email",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/verify-email",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/resend-verification",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/auth/recaptcha/config",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/auth/google/config",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/google",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/auth/me",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/referral/check/:code",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/referral/info",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/referral/claim",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/auth/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/auth/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/avatars/ava/:seed.svg",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/rooms/active",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/shop/items",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/shop/buy",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/users/:username/items",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/admin/users/:username/items",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/topup/config",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": [
+      "/api/topup/create",
+      "/api/topup/charge"
+    ],
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/topup/order/:orderId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/topup/notification",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/topup/notification",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/topup/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/topup/cancel",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/topup/verify",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/topup/simulate",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/auth/avatar",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/users/:userId/avatar",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/users/:userId/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/friends",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/friends/request",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/friends/:userId/accept",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/friends/:userId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/friends/:userId/messages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/friends/:userId/messages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/friends/:userId/media",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/friends/:userId/messages/:messageId/audio",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/dm/:messageId/audio",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/groups/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups/:id/avatar",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/avatar",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/groups/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups/:id/invites",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/group-invites",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/group-invites/:inviteId/accept",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/group-invites/:inviteId/decline",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/groups/:id/members/:userId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/groups/:id/members/:userId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/messages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups/:id/messages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups/:id/media",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/messages/:messageId/audio",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/monsters",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/stats",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/active-room",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/quiz/questions",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/quiz/questions",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/quiz/questions/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/quiz/questions/:id/active",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/time-controls",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/matches",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/active-room",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matchmaking",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/chess/matchmaking",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/bot",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/rooms",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/rooms/join",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/matches/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/moves",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/resign",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/draw",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/draw/accept",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/draw/decline",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/chess/matches/:id/rematch",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/matches/:id/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chess/matches/:id/pgn",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/config",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/active-room",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/matchmaking",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/matchmaking/cancel",
+    "handlers": [
+      "handleCancelMatchmaking"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/games/snakes-and-ladders/matchmaking",
+    "handlers": [
+      "handleCancelMatchmaking"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/rooms",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/rooms/join",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/games/snakes-and-ladders/rooms/:roomId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/rooms/:roomId/start",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/rooms/:roomId/roll",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/games/snakes-and-ladders/rooms/:roomId/rematch",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/config",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/leaderboard",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/active-room",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/matchmaking",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/matchmaking/cancel",
+    "handlers": [
+      "handleCancelMatchmaking"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/snakes/matchmaking",
+    "handlers": [
+      "handleCancelMatchmaking"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/rooms",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/rooms/join",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/snakes/rooms/:roomId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/rooms/:roomId/start",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/rooms/:roomId/roll",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/snakes/rooms/:roomId/rematch",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "middleware",
+    "path": "/api",
+    "handler": "urlencodedParser"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/wallet",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/transactions",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/convert",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/packages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/payment-methods",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/topup/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/topup/create",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/topup/callback",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/topup/callback",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/topup/status/:orderId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/topup/verify",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/topup/cancel",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/skins",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/economy/skins/inventory",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/skins/purchase",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/economy/skins/equip",
+    "handlers": [
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/economy/overview",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/economy/settings",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/economy/packages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/economy/packages/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/economy/skins",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/economy/skins/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/economy/wallets/adjust",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/economy/transactions",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/weekly-rewards/status",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/weekly-rewards/assets/:filename",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/weekly-rewards/spin",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/weekly-rewards/streak/claim",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/weekly-rewards/mystery-box/open",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/profile",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/onboarding",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/companion",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/companion/interact",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/companion/care",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/companion/evolve",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/companion/gift",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/exploration/locations",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/exploration/start",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/exploration/active",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/exploration/claim",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/memories",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/memories/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/memories/:id/favorite",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/collection",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/inventory",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/crafting",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/habitat",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/habitat/customize",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/shop",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/shop/purchase",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/echo/rewards",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/rewards/claim",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/echo/preferences",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/feedback/status",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/feedback",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/overview",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/audit",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/metrics",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/users",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/users/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/users",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/admin/users/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/admin/users/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/users/:id/revoke-sessions",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/rooms",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/rooms/:game/:code",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/rooms/:game/:code/close",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/summary",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/orders",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/orders/export",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/orders/:kind/:orderId",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/finance/orders/:kind/:orderId/verify",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/finance/orders/:kind/:orderId/approve",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/finance/orders/:kind/:orderId/cancel",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/ledger",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/finance/callbacks",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/finance/adjust",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/rewards/rules",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/rewards/rules/:game",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/rewards/rules/:game/reset",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/email-queue",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/email-queue/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/:id/resend",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/resend-failed",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/process",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/backfill-friend-requests",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/worker",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/email-queue/:id/cancel",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/admin/email-queue/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/bootstrap",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/assets",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/assets/upload",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/weekly-rewards/settings",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/campaigns",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/campaigns/:id",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/draft",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/publish",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/status",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/duplicate",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/versions",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/seed-dec-2026",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/email-blast",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/weekly-rewards/campaigns/:id/mystery-boxes/:boxId/simulate",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/economy",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/analytics",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/claims",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/weekly-rewards/claims/export.csv",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "router",
+    "path": "/api"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/echo/overview",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/admin/echo/settings",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/species",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/admin/echo/species/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/locations",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/admin/echo/locations/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/items",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/recipes",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/shop-items",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/memories",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/rewards",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/echo/email-blast",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/admin/feedback",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PATCH",
+    "path": "/api/admin/feedback/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "DELETE",
+    "path": "/api/admin/feedback/:id",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/admin/feedback/email-blast",
+    "handlers": [
+      "adminMutationLimiter",
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "ALL",
+    "path": "/api/email/unsubscribe",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "middleware",
+    "path": "/api",
+    "handler": "<anonymous>"
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "<anonymous>"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/robots.txt",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/ads.txt",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/sitemap.xml",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "middleware",
+    "path": "/assets",
+    "handler": "serveStatic"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/engine/:file",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": [
+      "/admin",
+      "/admin/*",
+      "/admin.html"
+    ],
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "middleware",
+    "path": "/",
+    "handler": "serveStatic"
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "*",
+    "handlers": [
+      "<anonymous>"
+    ]
+  }
+]
