@@ -1,4 +1,4 @@
-import { storage } from '../storage';
+import { storage } from '../shared/utils/storage';
 
 function buildUrl(path, params = {}) {
   const qs = new URLSearchParams();

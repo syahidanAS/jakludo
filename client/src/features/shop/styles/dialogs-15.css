@@ -1,0 +1,150 @@
+
+
+.mp-skin-skill-box {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.mp-skin-skill-box__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.mp-skin-skill-box__detail {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.mp-skin-skill-box--gold {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.mp-skin-skill-box--gold .mp-skin-skill-box__head {
+  color: #b45309;
+}
+
+.mp-skin-skill-box--ruby {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.mp-skin-skill-box--ruby .mp-skin-skill-box__head {
+  color: #be123c;
+}
+
+.mp-skin-skill-box--ocean {
+  border-color: rgba(14, 165, 233, 0.45);
+  background: rgba(14, 165, 233, 0.08);
+}
+
+.mp-skin-skill-box--ocean .mp-skin-skill-box__head {
+  color: #0369a1;
+}
+
+.mp-skin-skill-box--emerald {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.mp-skin-skill-box--emerald .mp-skin-skill-box__head {
+  color: #047857;
+}
+
+.mp-skin-skill-box--galaxy {
+  border-color: rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.09);
+}
+
+.mp-skin-skill-box--galaxy .mp-skin-skill-box__head {
+  color: #6d28d9;
+}
+
+.mp-skin-skill-box--neutral {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--gold .mp-skin-skill-box__head {
+  color: #fcd34d;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--ruby .mp-skin-skill-box__head {
+  color: #fda4af;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--ocean .mp-skin-skill-box__head {
+  color: #7dd3fc;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--emerald .mp-skin-skill-box__head {
+  color: #6ee7b7;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--galaxy .mp-skin-skill-box__head {
+  color: #c4b5fd;
+}
+
+.mp-skin-skill-box--phoenix {
+  border-color: rgba(249, 115, 22, 0.5);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.mp-skin-skill-box--phoenix .mp-skin-skill-box__head {
+  color: #c2410c;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--phoenix .mp-skin-skill-box__head {
+  color: #fdba74;
+}
+
+.mp-skin-skill-box--diamond {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.09);
+}
+
+.mp-skin-skill-box--diamond .mp-skin-skill-box__head {
+  color: #0369a1;
+}
+
+:root[data-theme='dark'] .mp-skin-skill-box--diamond .mp-skin-skill-box__head {
+  color: #7dd3fc;
+}
+
+/* ---------- Kartu Produk Marketplace & Layout Tab Top-Up / Konversi ---------- */
+
+.shop-item__price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 var(--fs-md) var(--font-display);
+}
+
+.mp-method-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-3);
+}
+
+/* Sisa kuota pembelian item per bulan */
+.shop-item__quota {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.shop-item__quota.is-empty {
+  color: var(--danger);
+}

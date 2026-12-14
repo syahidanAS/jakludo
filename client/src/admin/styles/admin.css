@@ -939,6 +939,112 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* Grafik garis SVG untuk metrik server (Overview). Warna memakai token admin; tanpa animasi. */
+.adm-spark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.adm-spark {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.adm-spark__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-spark__svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+  background: var(--adm-surface-2);
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+}
+
+.adm-spark__grid {
+  stroke: var(--adm-border);
+  stroke-width: 1;
+}
+
+.adm-spark__line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.adm-spark__line.is-info {
+  stroke: var(--adm-info);
+}
+
+.adm-spark__line.is-success {
+  stroke: var(--adm-success);
+}
+
+.adm-spark__line.is-brand {
+  stroke: var(--adm-brand);
+}
+
+.adm-spark__line.is-purple {
+  stroke: var(--adm-purple);
+}
+
+.adm-spark__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--adm-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-spark__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-spark__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.adm-spark__swatch.is-info {
+  background: var(--adm-info);
+}
+
+.adm-spark__swatch.is-success {
+  background: var(--adm-success);
+}
+
+.adm-spark__swatch.is-brand {
+  background: var(--adm-brand);
+}
+
+.adm-spark__swatch.is-purple {
+  background: var(--adm-purple);
+}
+
+.adm-spark__caption {
+  text-align: left;
+  padding: 0 0 6px;
+}
+
 .adm-audit-list {
   list-style: none;
   margin: 0;
@@ -2261,11 +2367,6 @@ textarea:focus-visible {
   font-weight: 800;
   color: var(--adm-text-3);
   text-transform: uppercase;
-}
-
-.adm-wr-streak-card__icon {
-  font-size: 22px;
-  line-height: 1;
 }
 
 .adm-wr-streak-card__img {

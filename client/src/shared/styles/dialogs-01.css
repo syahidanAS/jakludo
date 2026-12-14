@@ -1,0 +1,13 @@
+/* Isi dialog: form masuk/daftar, toko, peringkat, dan suara */
+
+/* ---------- Tab ---------- */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}

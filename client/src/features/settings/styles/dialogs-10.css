@@ -1,0 +1,50 @@
+
+
+/* ---------- Suara ---------- */
+
+.audio-controls {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.audio-control {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.audio-control__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.audio-control__head h3 {
+  font-size: var(--fs-md);
+}
+
+.audio-control__head p {
+  font-size: var(--fs-sm);
+}
+
+.audio-control__slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.audio-control__slider input[type='range'] {
+  flex: 1;
+  height: var(--tap);
+  accent-color: var(--brand);
+}
+
+.audio-control__value {
+  min-width: 3.5em;
+  text-align: right;
+  font: 700 var(--fs-sm) var(--font-display);
+}
+
+.audio-control__test {
+  justify-self: start;
+}

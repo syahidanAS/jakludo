@@ -25,7 +25,7 @@ Reading this as: **game papan multiplayer santai** untuk **teman-teman yang main
 
 ## Token
 
-Semua warna, jarak, radius, dan bayangan berasal dari `client/src/styles/tokens.css`. Tidak ada nilai hex lepas di stylesheet komponen kecuali warna papan Ludo.
+Semua warna, jarak, radius, dan bayangan berasal dari `client/src/shared/styles/tokens.css`. Tidak ada nilai hex lepas di stylesheet komponen kecuali warna papan Ludo.
 
 - **Teks** (rasio di atas permukaan putih / latar): utama 14,7:1, sekunder 7,6:1, redup 5,8:1. Tidak ada teks di bawah 4,5:1.
 - **Tombol utama**: latar `#ff6200` dengan teks tinta `#2b2420` (5,1:1) dan tepi tinta. Teks putih di atas oranye hanya 3,0:1, jadi tidak dipakai.

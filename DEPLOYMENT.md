@@ -100,7 +100,7 @@ File [`docker-compose.yml`](docker-compose.yml) sudah menyertakan container **`j
 
 3. **Migrasi Otomatis dari `jakludo.db` (SQLite) ke PostgreSQL**:
    Saat container `jakludo-app` pertama kali menyala setelah `jakludo-postgres` berstatus *healthy*:
-   - Modul [`server/migrate.js`](server/migrate.js) otomatis menerapkan seluruh skema tabel di `server/migrations/*.sql`.
+   - Modul [`server/core/db/migrate.js`](server/core/db/migrate.js) otomatis menerapkan seluruh skema tabel di `server/core/db/migrations/*.sql`.
    - Jika terdapat file `server/data/jakludo.db` dari versi sebelumnya, seluruh data (`users`, `user_items`, `sessions`, `leaderboard`, dan `rooms` aktif) otomatis dipindahkan ke PostgreSQL dalam satu transaksi, lalu file lama diubah namanya menjadi `jakludo.db.migrated-<waktu>` sebagai cadangan aman.
 
 ### C. Build & Jalankan Container

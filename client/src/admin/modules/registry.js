@@ -36,6 +36,15 @@ export const ADMIN_MODULES = [
     ready: true
   },
   {
+    id: 'economy',
+    path: '/admin/economy',
+    group: 'Operasional Inti',
+    label: 'Ekonomi Toko',
+    subtitle: 'Kurs Coins ↔ Diamonds, paket top-up, skin Ludo, penyesuaian saldo, dan log pembayaran',
+    icon: 'layers',
+    ready: true
+  },
+  {
     id: 'email-queue',
     path: '/admin/email-queue',
     group: 'Operasional Inti',
@@ -70,15 +79,6 @@ export const ADMIN_MODULES = [
     subtitle: 'Kelola Spesies Echo, Lokasi Eksplorasi, Material, Toko Kosmetik, Memori & Analitik',
     icon: 'gift',
     ready: true
-  },
-  {
-    id: 'catalog',
-    path: '/admin/catalog',
-    group: 'Modul Berikutnya',
-    label: 'Katalog, Paket & Skin',
-    subtitle: 'Pengaturan kurs, paket top-up, item & skin Ludo (juga tersedia di Toko PlayGo)',
-    icon: 'layers',
-    ready: false
   },
   {
     id: 'security',

@@ -1,0 +1,57 @@
+
+
+
+/* ===== Saran, Kritik & Rating Bintang PlayGo ===== */
+.home__feedback {
+  margin-top: 14px;
+}
+
+.home__feedback-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.05));
+}
+
+.home__feedback-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.home__feedback-title {
+  font-size: var(--fs-md, 1rem);
+  font-weight: 800;
+  margin: 0;
+}
+
+.home__feedback-desc {
+  margin: 0;
+  font-size: var(--fs-xs, 0.82rem);
+  color: var(--text-muted, #64748b);
+  line-height: 1.45;
+}
+
+.home__feedback-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .home__feedback-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .home__feedback-btn {
+    justify-content: center;
+  }
+}

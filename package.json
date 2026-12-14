@@ -8,10 +8,11 @@
     "dev:server": "node --watch server/index.js",
     "build": "vite build",
     "start": "node server/index.js",
-    "db:migrate": "node server/migrate.js",
-    "db:status": "node server/migrate.js --status",
-    "test": "node --test --test-concurrency=1 server/game/rules.test.js server/items/items.test.js server/server.test.js server/migrate.test.js server/social/social.test.js server/quiz/quiz.test.js server/chess/chess.test.js server/snakes/snakes.test.js",
-    "backup": "node server/backup.js"
+    "db:migrate": "node server/core/db/migrate.js",
+    "db:status": "node server/core/db/migrate.js --status",
+    "test": "node server/run-tests.cjs",
+    "test:pg": "node server/run-pg-tests.cjs",
+    "backup": "node server/core/db/backup.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1165.0",

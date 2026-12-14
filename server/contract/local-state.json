@@ -1,0 +1,57 @@
+{
+  "itemPurchases": {
+    "$array": null
+  },
+  "leaderboard": {
+    "$array": {
+      "authType": "string",
+      "avatar": "string",
+      "matchesPlayed": "number",
+      "name": "string",
+      "points": "number",
+      "userId": "string",
+      "username": "string",
+      "wins": "number"
+    }
+  },
+  "referrals": {
+    "$array": null
+  },
+  "rooms": {
+    "$array": null
+  },
+  "sessions": {
+    "$array": {
+      "createdAt": "number",
+      "expiresAt": "number",
+      "tokenHash": "string",
+      "userId": "string"
+    }
+  },
+  "userItems": {
+    "$map": {
+      "blackholeShield": "number"
+    }
+  },
+  "users": {
+    "$array": {
+      "authType": "string",
+      "avatar": "string",
+      "createdAt": "string",
+      "email": "string",
+      "emailVerificationExpiresAt": "null",
+      "emailVerificationSentAt": "null",
+      "emailVerificationTokenHash": "null",
+      "emailVerified": "boolean",
+      "emailVerifiedAt": "string",
+      "googleId": "null",
+      "id": "string",
+      "name": "string",
+      "passwordHash": "string",
+      "referralCode": "string",
+      "referredBy": "null",
+      "role": "string",
+      "username": "string"
+    }
+  }
+}

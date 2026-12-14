@@ -4,7 +4,7 @@ Game Ludo multiplayer realtime dengan React/Vite di sisi klien dan Node/Express/
 
 ## Menjalankan secara lokal
 
-Butuh Node.js 20+ dan PostgreSQL (opsional untuk test lokal, wajib untuk produksi lewat `DATABASE_URL`).
+Butuh Node.js 20+ dan PostgreSQL (opsional untuk test lokal, wajib untuk produksi lewat `DATABASE_URL`). Gunakan Node.js 24 untuk menyamai Docker dan CI.
 
 ```bash
 npm ci
@@ -22,7 +22,7 @@ Buka http://localhost:5173. Untuk mencoba multiplayer, buka URL yang sama di beb
 npm test
 ```
 
-Test memakai `node:test`: aturan main di `server/rules.test.js` dan integration test socket/HTTP di `server/server.test.js`. Test memakai folder data sementara, sehingga data di `server/data` tidak tersentuh.
+`npm test` menjalankan semua suite yang ditemukan oleh `node:test`, termasuk aturan main di `server/modules/ludo/rules.test.js` dan integrasi socket/HTTP di `server/test/server.test.js`. Runner mengabaikan konfigurasi aplikasi dari shell dan `.env` lokal. Tes integrasi memakai folder data sementara. GitHub Actions menjalankan tes dan build pada pull request serta push ke `main`.
 
 ## Production
 
@@ -66,13 +66,13 @@ Variabel lingkungan:
 ## Migrasi Database (SQLite -> PostgreSQL)
 
 Saat pertama kali dijalankan dengan `DATABASE_URL`, server otomatis:
-1. Menerapkan seluruh file skema SQL di `server/migrations/*.sql` (dilacak pada tabel `schema_migrations` dengan PostgreSQL *advisory lock*).
+1. Menerapkan seluruh file skema SQL di `server/core/db/migrations/*.sql` (dilacak pada tabel `schema_migrations` dengan PostgreSQL *advisory lock*).
 2. Jika menemukan file SQLite lama (`server/data/jakludo.db`) atau JSON lama, seluruh data (`users`, `user_items`, `sessions`, `leaderboard`, `rooms`) otomatis dipindahkan ke PostgreSQL dalam satu transaksi idempoten, lalu file lama diubah namanya menjadi `jakludo.db.migrated-<timestamp>`.
 
 Kamu juga bisa menjalankan migrasi atau mengecek status secara manual:
 ```bash
 npm run db:migrate                              # jalankan skema + impor server/data/jakludo.db
-node server/migrate.js --from-sqlite path.db    # impor eksplisit dari file SQLite tertentu
+node server/core/db/migrate.js --from-sqlite path.db    # impor eksplisit dari file SQLite tertentu
 npm run db:status                               # cek versi migrasi & jumlah baris di PostgreSQL
 npm run backup                                  # backup PostgreSQL (pg_dump / JSON)
 ```
@@ -85,7 +85,7 @@ Dadu JakLudo bukan dadu random murni. Tujuannya tiga hal sekaligus:
 2. **Tidak terlalu random**: tidak ada pemain yang menunggu puluhan lemparan untuk keluar markas.
 3. **Tidak gampang ditebak**: pemain yang mencatat semua lemparannya tetap tidak bisa yakin angka berikutnya.
 
-Kodenya ada di `server/game/rules.js` (`captureFaces`, `diceWeights`, `rollWeighted`) dan dipanggil dari `handleRoll` di `server/game/engine.js`. Semua pengaturan ada di `DICE` pada `server/game/config.js`.
+Kodenya ada di `server/modules/ludo/rules.js` (`captureFaces`, `diceWeights`, `rollWeighted`) dan dipanggil dari `handleRoll` di `server/modules/ludo/engine.js`. Semua pengaturan ada di `DICE` pada `server/modules/ludo/config.js`.
 
 Aturan ini berlaku sama untuk room biasa dan room grup.
 
@@ -194,37 +194,65 @@ Dengan pengaturan sekarang:
 
 ```
 server/
-  index.js            bootstrap: Express, Socket.IO, inisialisasi PostgreSQL, restore room, shutdown
-  db.js               PostgreSQL (pg.Pool) + write-through state: user, sesi, leaderboard, stok item, room
-  migrate.js          migrasi skema SQL berversi & migrasi data dari SQLite (jakludo.db) ke PostgreSQL
-  migrations/         file skema SQL berurutan (001_initial_schema.sql, dst.)
-  backup.js           backup database tanpa menghentikan server (npm run backup)
-  http/routes.js      REST API: auth, leaderboard, room aktif, toko
-  realtime/socket.js  event Socket.IO -> aksi lobby/engine
-  game/
-    config.js         semua angka waktu & batas permainan
-    rules.js          aturan main murni (gerak bidak, safe zone, pilihan bot)
-    store.js          state room, broadcast ke klien, snapshot, siklus hidup room
-    lobby.js          buat room, join/reconnect, bot, pemain keluar/terputus
-    engine.js         giliran, dadu, langkah bidak, pemakaian item, keputusan perisai
-    inventory.js      stok item per pemain (milik akun vs gratis dari pertandingan)
-  items/
-    index.js          registry & kontrak item
-    *.js              satu file per item toko
+  index.js            bootstrap: menyusun core, route, Socket.IO, inisialisasi PostgreSQL, restore room, shutdown
+  core/               infrastruktur bersama, tanpa logika bisnis dan tanpa impor ke modul domain
+    config/env.js     pemuat .env dari root repository
+    http/app.js       setup Express: CORS, header keamanan, body parser, berkas statis
+    http/seo.js       robots.txt, ads.txt, sitemap.xml, dan meta SSR per game
+    realtime/io.js    instance Socket.IO dengan opsi yang sama
+    realtime/handlers.js  on() (payload aman dari error), allowAction(), logConnection()
+    realtime/limiters.js  limiter chat dan reaksi yang dipakai bersama beberapa game
+    events.js         bus event di dalam proses
+    config/chat.js    batas chat dan daftar reaksi emoji (dipakai lintas game)
+    lib/              storage S3, media, limiter, recaptcha, csv
+  bootstrap/state.js  composition root: menyusun slice state, DI antar modul, initLocal() dan init() (dipanggil eksplisit)
+  core/db/            pool PostgreSQL, antrean query, registri state write-through, dump/load file lokal
+  core/rooms/         snapshot room (tabel rooms)
+  modules/leaderboard/repository.js, modules/shop/repository.js, modules/payments/repository.js  tabel masing-masing
+  core/db/migrate.js   migrasi skema SQL berversi & migrasi data dari SQLite (jakludo.db) ke PostgreSQL
+  core/db/migrations/  file skema SQL berurutan (001_initial_schema.sql, dst.)
+  core/db/backup.js    backup database tanpa menghentikan server (npm run backup)
+  bootstrap/routes.js  penyusun REST API: tiap modul mendaftarkan route-nya lewat index.js
+  bootstrap/activeRooms.js route /rooms/active (platform, karena membaca beberapa game)
+  bootstrap/socket.js  penyusun Socket.IO: memanggil register() tiap domain, log koneksi, dan disconnect
+  bootstrap/roomInvite.js  event room:invite (lintas game), ditaruh di platform
+  modules/
+    ludo/
+      index.js        API publik JakLudo; satu-satunya pintu untuk kode di luar modules/ludo/
+      socket.js       event room:* dan game:*, dipasang lewat registerSocket di index.js
+      config.js       semua angka waktu & batas permainan
+      rules.js        aturan main murni (gerak bidak, safe zone, pilihan bot)
+      store.js        state room, broadcast ke klien, snapshot, siklus hidup room
+      lobby.js        buat room, join/reconnect, bot, pemain keluar/terputus
+      engine.js       giliran, dadu, langkah bidak, pemakaian item, keputusan perisai
+      inventory.js    stok item per pemain (milik akun vs gratis dari pertandingan)
+      skins/          skin bidak: katalog, kepemilikan (permanen & trial), pasang, beli, dan admin skin
+                      (index.js API publik; store.js state & logika; routes.js rute /economy/skins/* dan /admin/economy/skins*)
+    auth/             login, daftar, verifikasi email, Google, dan sesi (index.js + routes.js)
+    users/            profil, referral, avatar, dan pemeriksaan pemain/admin (requireUser)
+    leaderboard/      leaderboard global dan grup, event leaderboard:get
+    shop/             katalog dan stok item, toko, koreksi stok admin
+      items/          registry item (index.js) dan satu file per item toko
+    payments/         gateway DOKU, Duitku, Midtrans, dan route top-up Coins
+    rewards/          aturan hadiah Coins (index.js)
+  modules/email/routes.js  route berhenti berlangganan email
+  modules/{economy,chess,quiz,snakes,echo,social,weeklyRewards,feedback,email,admin}/  domain yang dipindah ke server/modules/ (lihat "Peta server" di docs/RENCANA-MODULAR-MONOLITH-PLAYGO.md)
 ```
+
+Impor antar-modul hanya boleh menuju lapisan yang sama atau lebih bawah: platform > admin > weeklyRewards > game (ludo, quiz, chess, snakes, echo) > shop > payments > economy > social > feedback > email > auth > users > leaderboard > rewards > core. Siklus impor tidak diizinkan; `server/architecture/layers.js` dan `server/architecture/architecture.test.js` menjaganya. Ekonomi tidak mengenal Ludo: skin dipasang oleh `modules/ludo/skins` lewat slice dan gateway yang disuntikkan di `bootstrap/state.js`.
 
 Server mengirim daftar bidak yang boleh jalan (`room.movable`) dan katalog item (`/api/shop/items`) ke klien, jadi aturan dan item hanya didefinisikan di satu tempat.
 
 ### Menambah item toko baru
 
-1. Buat file baru di `server/items/`, misalnya `double-dice.js`, yang meng-export definisi item: data toko (`id`, `name`, `icon`, `price`, `description`), `kind` (`active` / `passive` / `reactive`), lalu:
+1. Buat file baru di `server/modules/shop/items/`, misalnya `double-dice.js`, yang meng-export definisi item: data toko (`id`, `name`, `icon`, `price`, `description`), `kind` (`active` / `passive` / `reactive`), lalu:
    - `use(ctx)` untuk item aktif (dipakai lewat tombol, sebelum melempar dadu), opsional `target: 'opponentPawn'`, `canUse(ctx)`, dan `attack: 'forceReturn'` jika serangannya boleh ditahan perisai lawan;
    - `hooks` untuk item pasif yang bereaksi otomatis pada event permainan (`capture`, `blackHole`);
    - `protects` + `protect(ctx)` untuk item reaktif: saat event di `protects` (`forceReturn`, `blackHole`) mengenai bidak pemiliknya, pemain mendapat popup untuk memakai item atau tidak (bot dan pemain terputus otomatis memakai, waktu habis juga berarti dipakai).
-   Kontrak lengkap dan helper yang tersedia di `ctx` ada di komentar `server/items/index.js`.
-2. Daftarkan di array `ITEMS` pada `server/items/index.js`.
+   Kontrak lengkap dan helper yang tersedia di `ctx` ada di komentar `server/modules/shop/items/index.js`.
+2. Daftarkan di array `ITEMS` pada `server/modules/shop/items/index.js`.
 
-Toko, inventaris, tombol pemakaian, dan stok di database ikut menyesuaikan tanpa mengubah file lain. Kalau item butuh event permainan baru, tambahkan satu pemanggilan `runItemHooks(room, player, '<event>', data)` di `server/game/engine.js`.
+Toko, inventaris, tombol pemakaian, dan stok di database ikut menyesuaikan tanpa mengubah file lain. Kalau item butuh event permainan baru, tambahkan satu pemanggilan `runItemHooks(room, player, '<event>', data)` di `server/modules/ludo/engine.js`.
 
 Room aktif berjalan di memori dan disimpan sebagai snapshot ke SQLite setiap ada perubahan, sehingga restart atau deploy ulang tidak menghapus permainan. Pemain tinggal tersambung ulang ke kursinya. Siklus hidup room:
 - Lobby tanpa pemain yang tersambung dihapus setelah 5 menit. Kursi pembuat room ditahan selama room masih ada, kursi pemain lain ditahan 2 menit.
