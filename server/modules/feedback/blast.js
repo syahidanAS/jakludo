@@ -2,6 +2,7 @@
 // Dipindah dari email/notifications.js supaya email tidak mengimpor feedback.
 'use strict';
 
+const appConfig = require('../../core/config');
 const usersApi = () => require('../users');
 const emailQueue = require('../email/queue');
 const templates = require('../email/templates');
@@ -34,7 +35,7 @@ async function enqueueFeedbackRequestBlast({
   const effectivePaceMs =
     paceMs !== null && paceMs !== undefined
       ? Math.max(0, Number(paceMs) || 0)
-      : process.env.NODE_ENV === 'test'
+      : appConfig.runtime.isTest
       ? 0
       : 1500;
 

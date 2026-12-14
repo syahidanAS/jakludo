@@ -13,6 +13,7 @@ process.env.JAKLUDO_DATA_DIR = dataDir;
 process.env.NODE_ENV = 'test';
 
 const registry = require('./registry');
+const appConfig = require('../config');
 const roomSnapshot = require('./snapshot');
 const roomRestore = require('./restore');
 
@@ -58,18 +59,24 @@ test('batas umur default 30 menit dan bisa diatur lewat ROOM_RESTORE_MAX_AGE_MS'
   const saved = process.env.ROOM_RESTORE_MAX_AGE_MS;
   try {
     delete process.env.ROOM_RESTORE_MAX_AGE_MS;
+    appConfig.reload();
     assert.equal(roomRestore.getRestoreMaxAgeMs(), 30 * MINUTE);
     process.env.ROOM_RESTORE_MAX_AGE_MS = '';
+    appConfig.reload();
     assert.equal(roomRestore.getRestoreMaxAgeMs(), 30 * MINUTE, 'env kosong memakai default, bukan 0');
     process.env.ROOM_RESTORE_MAX_AGE_MS = 'bukan-angka';
+    appConfig.reload();
     assert.equal(roomRestore.getRestoreMaxAgeMs(), 30 * MINUTE);
     process.env.ROOM_RESTORE_MAX_AGE_MS = '90000';
+    appConfig.reload();
     assert.equal(roomRestore.getRestoreMaxAgeMs(), 90000);
     process.env.ROOM_RESTORE_MAX_AGE_MS = '0';
+    appConfig.reload();
     assert.equal(roomRestore.getRestoreMaxAgeMs(), 0);
   } finally {
     if (saved === undefined) delete process.env.ROOM_RESTORE_MAX_AGE_MS;
     else process.env.ROOM_RESTORE_MAX_AGE_MS = saved;
+    appConfig.reload();
   }
 });
 
@@ -99,6 +106,7 @@ test('batas umur dari env dibaca saat pemulihan berjalan', t => {
   t.mock.method(console, 'log', () => {});
   const saved = process.env.ROOM_RESTORE_MAX_AGE_MS;
   process.env.ROOM_RESTORE_MAX_AGE_MS = String(2 * MINUTE);
+  appConfig.reload();
   try {
     const calls = fakeGame('uji-env');
     const now = Date.now();
@@ -109,6 +117,7 @@ test('batas umur dari env dibaca saat pemulihan berjalan', t => {
   } finally {
     if (saved === undefined) delete process.env.ROOM_RESTORE_MAX_AGE_MS;
     else process.env.ROOM_RESTORE_MAX_AGE_MS = saved;
+    appConfig.reload();
     seedRows([]);
   }
 });
@@ -250,15 +259,19 @@ test('batas umur snapshot gagal: 7 hari default, bisa diatur lewat ROOM_FAILED_S
   const saved = process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS;
   try {
     delete process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS;
+    appConfig.reload();
     assert.equal(roomRestore.DEFAULT_FAILED_SNAPSHOT_MAX_AGE_MS, 7 * DAY);
     assert.equal(roomRestore.getFailedSnapshotMaxAgeMs(), 7 * DAY);
     process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS = '5000';
+    appConfig.reload();
     assert.equal(roomRestore.getFailedSnapshotMaxAgeMs(), 5000);
     process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS = 'bukan-angka';
+    appConfig.reload();
     assert.equal(roomRestore.getFailedSnapshotMaxAgeMs(), 7 * DAY);
   } finally {
     if (saved === undefined) delete process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS;
     else process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS = saved;
+    appConfig.reload();
   }
 });
 

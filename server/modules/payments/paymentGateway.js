@@ -1,6 +1,7 @@
 // Unified Payment Gateway Adapter untuk PlayGo
 // Mendukung switching gateway dinamis melalui env PAYMENT_GATEWAY=midtrans | doku | duitku
 // tanpa mengubah logika bisnis, transaksi database, atau alur frontend.
+const appConfig = require('../../core/config');
 const { reloadDotEnvIfChanged } = require('../../core/config/env');
 const doku = require('./doku');
 const duitku = require('./duitku');
@@ -8,7 +9,8 @@ const midtrans = require('./midtrans');
 
 function getActiveGatewayName(preferred = null) {
   if (!preferred) reloadDotEnvIfChanged();
-  const raw = String(preferred || process.env.PAYMENT_GATEWAY || 'midtrans').trim().toLowerCase();
+  if (!preferred) return appConfig.payments.gateway;
+  const raw = String(preferred).trim().toLowerCase();
   if (raw === 'duitku') return 'duitku';
   if (raw === 'doku') return 'doku';
   return 'midtrans';

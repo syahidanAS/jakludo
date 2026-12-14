@@ -1,5 +1,6 @@
 'use strict';
 
+const appConfig = require('../../core/config');
 const express = require('express');
 const authApi = () => require('../auth');
 const { createLimiter } = require('../../core/lib/limiter');
@@ -36,7 +37,7 @@ function registerFeedbackRoutes(api) {
       const token = getBearerToken(req);
       const user = token ? authApi().getUserByToken(token) : null;
 
-      if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1')) {
+      if (!appConfig.testing.skipRateLimit) {
         const rateKey = user?.id ? `fb:user:${user.id}` : `fb:ip:${req.ip || 'anon'}`;
         if (!allowFeedbackSubmit(rateKey)) {
           return res.status(429).json({

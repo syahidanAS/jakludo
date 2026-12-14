@@ -10,6 +10,7 @@
 //   node server/scripts/weeklyRewardsSeeder.js --test-email=a@b.c  # Kirim 1 email uji coba
 //   node server/scripts/weeklyRewardsSeeder.js --blast             # Seed + kirim email blast ke semua pemain
 
+const appConfig = require('../core/config');
 const { loadDotEnv } = require('../core/config/env');
 // Muat .env sebelum modul mana pun membaca process.env (DATA_DIR dihitung saat require).
 loadDotEnv();
@@ -17,7 +18,7 @@ const coreDb = require('../core/db');
 const { seedWeeklyRewardsDec2026Campaign, DEC_2026_START_AT, DEC_2026_END_AT } = require('../modules/weeklyRewards/seeder');
 
 async function runCli() {
-  if (process.env.NODE_ENV !== 'test') {
+  if (!appConfig.runtime.isTest) {
     loadDotEnv();
   }
   const args = process.argv.slice(2);
@@ -30,7 +31,7 @@ async function runCli() {
   const emailQueue = require('../modules/email/queue');
   const emailNotifications = require('../modules/email/notifications');
 
-  await bootstrap.init(process.env.NODE_ENV === 'test' ? { env: {} } : {});
+  await bootstrap.init(appConfig.runtime.isTest ? { env: {} } : {});
 
   const seeded = await seedWeeklyRewardsDec2026Campaign();
   console.log(

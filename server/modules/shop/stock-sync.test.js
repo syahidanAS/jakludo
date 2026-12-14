@@ -12,6 +12,7 @@ process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../../index');
+const appConfig = require('../../core/config');
 const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
 const quizEngine = require('../quiz/engine');
@@ -84,6 +85,7 @@ test('koreksi stok admin langsung terlihat di room JakLudo yang sedang berjalan'
   const admin = await register('stok_ludo_admin');
   const prevAdmins = process.env.ADMIN_USERNAMES;
   process.env.ADMIN_USERNAMES = admin.user.username;
+  appConfig.reload();
   try {
     const { pa } = await startedLudoRoom(a);
     assert.equal(pa.items.forceReturn.owned, 0);
@@ -95,6 +97,7 @@ test('koreksi stok admin langsung terlihat di room JakLudo yang sedang berjalan'
   } finally {
     if (prevAdmins === undefined) delete process.env.ADMIN_USERNAMES;
     else process.env.ADMIN_USERNAMES = prevAdmins;
+    appConfig.reload();
   }
 });
 
@@ -103,6 +106,7 @@ test('koreksi stok admin langsung terlihat di room Monster Quiz yang sedang berj
   const admin = await register('stok_quiz_admin');
   const prevAdmins = process.env.ADMIN_USERNAMES;
   process.env.ADMIN_USERNAMES = admin.user.username;
+  appConfig.reload();
   try {
     const s1 = await connect();
     const created = await emitAck(s1, 'quiz:room:create', { token: a.token, monsterId: 'emberon' });
@@ -136,5 +140,6 @@ test('koreksi stok admin langsung terlihat di room Monster Quiz yang sedang berj
   } finally {
     if (prevAdmins === undefined) delete process.env.ADMIN_USERNAMES;
     else process.env.ADMIN_USERNAMES = prevAdmins;
+    appConfig.reload();
   }
 });

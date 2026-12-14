@@ -1,4 +1,5 @@
 // Pengaturan waktu & batas permainan di satu tempat
+const appConfig = require('../../core/config');
 module.exports = {
   // Lobby tanpa pemain yang tersambung, atau room yang permainannya sudah selesai, dihapus setelah ini
   ROOM_IDLE_TTL_MS: 5 * 60 * 1000,
@@ -31,6 +32,6 @@ module.exports = {
   MAX_PLAYERS: 4,
   MAX_HISTORY: 15,
   // Batas waktu pencarian pemain acak sebelum sistem mengisi kursi kosong dengan bot organik
-  MATCHMAKING_TIMEOUT_MS: Number(process.env.LUDO_MATCHMAKING_TIMEOUT_MS) || 12000,
+  MATCHMAKING_TIMEOUT_MS: appConfig.ludo.matchmakingTimeoutMs,
   BOT_NAMES: { red: 'Bot Merah', green: 'Bot Hijau', yellow: 'Bot Kuning', blue: 'Bot Biru' }
 };

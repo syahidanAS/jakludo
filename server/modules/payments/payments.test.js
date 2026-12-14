@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 
 const helpers = require('../../testing/helpers');
 const dataDir = helpers.useTempDataDir();
+const appConfig = require('../../core/config');
 const { server, rooms, shutdown } = require('../../index');
 const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
@@ -32,6 +33,7 @@ test('topup diamonds multi-gateway (switch DOKU <-> Duitku di .env, webhook veri
   try {
     // A. Pastikan default / PAYMENT_GATEWAY=doku aktif dengan DOKU
     process.env.PAYMENT_GATEWAY = 'doku';
+    appConfig.reload();
     const cfgRes = await fetch(`${url}/api/topup/config`);
     assert.equal(cfgRes.status, 200);
     const cfg = await cfgRes.json();
@@ -115,6 +117,7 @@ test('topup diamonds multi-gateway (switch DOKU <-> Duitku di .env, webhook veri
     process.env.DOKU_CLIENT_ID = dokuClientId;
     process.env.DOKU_SECRET_KEY = dokuSecret;
     process.env.DOKU_MERCHANT_CODE = dokuClientId;
+    appConfig.reload();
 
     const sultanRes = await fetch(`${url}/api/topup/create`, {
       method: 'POST',
@@ -162,6 +165,7 @@ test('topup diamonds multi-gateway (switch DOKU <-> Duitku di .env, webhook veri
 
     // B. Switch gateway ke Duitku lewat env PAYMENT_GATEWAY=duitku
     process.env.PAYMENT_GATEWAY = 'duitku';
+    appConfig.reload();
     const duitkuCfg = await (await fetch(`${url}/api/topup/config`)).json();
     assert.equal(duitkuCfg.gateway, 'duitku');
 
@@ -239,5 +243,6 @@ test('topup diamonds multi-gateway (switch DOKU <-> Duitku di .env, webhook veri
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }
+    appConfig.reload();
   }
 });

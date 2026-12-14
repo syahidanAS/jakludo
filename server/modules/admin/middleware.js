@@ -1,5 +1,6 @@
 'use strict';
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const usersApi = () => require('../users');
 const authApi = () => require('../auth');
@@ -69,7 +70,7 @@ function requireAdmin(req, res) {
 const allowAdminMutation = createLimiter({ windowMs: 60 * 1000, max: 120 });
 
 function adminMutationLimiter(req, res, next) {
-  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1') {
+  if (appConfig.testing.skipRateLimit) {
     return next();
   }
   const token = bearerToken(req);

@@ -12,6 +12,7 @@ process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../../../index');
+const appConfig = require('../../../core/config');
 const bootstrap = require('../../../bootstrap/state');
 bootstrap.initLocal();
 const leaderboardApi = () => require('../../leaderboard');
@@ -205,6 +206,7 @@ test('admin: katalog, ringkasan overview, dan ubah skin lewat endpoint admin', a
 
   const prevAdmins = process.env.ADMIN_USERNAMES;
   process.env.ADMIN_USERNAMES = admin.user.username;
+  appConfig.reload();
   try {
     // Tes lain di file ini sudah membeli skin, jadi yang dibandingkan selisihnya
     const soldBefore = (await api('/api/admin/economy/overview', { token: admin.token })).data.summary.totalSkinsSold;
@@ -248,5 +250,6 @@ test('admin: katalog, ringkasan overview, dan ubah skin lewat endpoint admin', a
   } finally {
     if (prevAdmins === undefined) delete process.env.ADMIN_USERNAMES;
     else process.env.ADMIN_USERNAMES = prevAdmins;
+    appConfig.reload();
   }
 });

@@ -5,6 +5,7 @@
 // retry otomatis dengan exponential backoff, deduplikasi, dan kontrol penuh Admin CMS
 // (inspect, jeda/lanjutkan worker, batalkan, hapus, serta re-send manual).
 
+const appConfig = require('../../core/config');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -29,25 +30,19 @@ let wakeTargetAt = Infinity;
 let activeCycle = null;
 
 function getPollMs() {
-  const n = Number(process.env.EMAIL_QUEUE_POLL_MS);
-  if (Number.isFinite(n) && n >= 20) return n;
-  return process.env.NODE_ENV === 'test' ? 150 : 3000;
+  return appConfig.email.queue.pollMs;
 }
 
 function getConcurrency() {
-  const n = Number(process.env.EMAIL_QUEUE_CONCURRENCY);
-  return Number.isFinite(n) && n >= 1 ? Math.min(10, Math.floor(n)) : 2;
+  return appConfig.email.queue.concurrency;
 }
 
 function getDefaultMaxAttempts() {
-  const n = Number(process.env.EMAIL_QUEUE_MAX_ATTEMPTS);
-  return Number.isFinite(n) && n >= 1 ? Math.min(20, Math.floor(n)) : 5;
+  return appConfig.email.queue.maxAttempts;
 }
 
 function getBaseBackoffMs() {
-  const n = Number(process.env.EMAIL_QUEUE_BASE_BACKOFF_MS);
-  if (Number.isFinite(n) && n >= 10) return n;
-  return process.env.NODE_ENV === 'test' ? 30 : 15000;
+  return appConfig.email.queue.baseBackoffMs;
 }
 
 function pushHistory(job, event, note = '', extra = null) {

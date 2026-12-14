@@ -2,6 +2,7 @@
 // requireUser dan withKing diterima dari bootstrap/routes.js (argumen `users`), supaya modul ini tidak
 // mengimpor modules/users dan tidak masuk siklus impor.
 
+const appConfig = require('../../core/config');
 const usersApi = () => require('../users');
 const repo = require('./repository');
 const economy = require('../economy/store');
@@ -118,7 +119,7 @@ function registerPaymentsRoutes(api, { users }) {
 
   // Fallback GET jika browser user diarahkan ke URL notifikasi (Back to Merchant)
   api.get('/topup/notification', (req, res) => {
-    const targetUrl = process.env.PUBLIC_URL || process.env.APP_URL || '/';
+    const targetUrl = appConfig.app.publicUrl || appConfig.app.appUrl || '/';
     return res.redirect(302, targetUrl);
   });
 
@@ -260,7 +261,7 @@ function registerPaymentsRoutes(api, { users }) {
 
   // Simulasi pembayaran (HANYA aktif pada mode pengujian internal NODE_ENV === 'test')
   api.post('/topup/simulate', asyncRoute(async (req, res) => {
-    if (process.env.NODE_ENV !== 'test') {
+    if (!appConfig.runtime.isTest) {
       return res.status(403).json({ success: false, error: 'Simulasi pembayaran dinonaktifkan di environment ini.' });
     }
 

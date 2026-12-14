@@ -3,6 +3,7 @@
 // Penghubung event sosial (permintaan pertemanan & penerimaan pertemanan) ke antrean email.
 // Kegagalan di sini tidak boleh memblokir operasi utama pertemanan di aplikasi.
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const usersApi = () => require('../users');
 const emailQueue = require('./queue');
@@ -139,7 +140,7 @@ async function enqueueWeeklyRewardsBlast({
   const effectivePaceMs =
     paceMs !== null && paceMs !== undefined
       ? Math.max(0, Number(paceMs) || 0)
-      : process.env.NODE_ENV === 'test'
+      : appConfig.runtime.isTest
       ? 0
       : 1500;
 
@@ -359,7 +360,7 @@ async function enqueueEchoLaunchBlast({
   const effectivePaceMs =
     paceMs !== null && paceMs !== undefined
       ? Math.max(0, Number(paceMs) || 0)
-      : process.env.NODE_ENV === 'test'
+      : appConfig.runtime.isTest
       ? 0
       : 1500;
 

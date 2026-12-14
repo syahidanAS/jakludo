@@ -4,6 +4,7 @@
 // - Request Transaction : POST /webapi/api/merchant/v2/inquiry
 // - Check Transaction   : POST /webapi/api/merchant/transactionStatus
 // - Callback Validation : md5(merchantCode + amount + merchantOrderId + apiKey)
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { reloadDotEnvIfChanged } = require('../../core/config/env');
 
@@ -136,11 +137,7 @@ function findPaymentMethodMeta(code) {
 
 function getDuitkuConfig() {
   reloadDotEnvIfChanged();
-  const merchantCode = process.env.DUITKU_MERCHANT_CODE || '';
-  const apiKey = process.env.DUITKU_API_KEY || '';
-  const isProduction =
-    process.env.DUITKU_IS_PRODUCTION === 'true' ||
-    process.env.DUITKU_IS_PRODUCTION === '1';
+  const { merchantCode, apiKey, isProduction, callbackUrl, returnUrl } = appConfig.payments.duitku;
 
   const baseUrl = isProduction
     ? 'https://passport.duitku.com/webapi/api/merchant'
@@ -156,8 +153,8 @@ function getDuitkuConfig() {
     createInvoiceUrl: `${baseUrl}/v2/inquiry`,
     paymentMethodUrl: `${baseUrl}/paymentmethod/getpaymentmethod`,
     transactionStatusUrl: `${baseUrl}/transactionStatus`,
-    callbackUrl: process.env.DUITKU_CALLBACK_URL || '',
-    returnUrl: process.env.DUITKU_RETURN_URL || ''
+    callbackUrl,
+    returnUrl
   };
 }
 
@@ -188,7 +185,7 @@ async function getPaymentMethods(amount = 10000) {
   const config = getDuitkuConfig();
   const paymentAmount = Math.max(1000, Math.trunc(Number(amount) || 10000));
 
-  if (!config.isConfigured || (process.env.NODE_ENV === 'test' && process.env.DUITKU_LIVE_TEST !== '1')) {
+  if (!config.isConfigured || (appConfig.runtime.isTest && !appConfig.payments.duitku.liveTest)) {
     return {
       success: true,
       source: 'catalog',
@@ -284,10 +281,10 @@ async function createInvoice({
   const selectedCode = methodMeta.code;
 
   const shouldMockInTest =
-    process.env.NODE_ENV === 'test' &&
-    process.env.DUITKU_LIVE_TEST !== '1';
+    appConfig.runtime.isTest &&
+    !appConfig.payments.duitku.liveTest;
 
-  if (shouldMockInTest || (!config.isConfigured && process.env.NODE_ENV === 'test')) {
+  if (shouldMockInTest || (!config.isConfigured && appConfig.runtime.isTest)) {
     const isQris = methodMeta.category === 'qris';
     const isVa = methodMeta.category === 'va';
     const mockQrString = isQris
@@ -326,7 +323,7 @@ async function createInvoice({
   const paymentAmount = Math.trunc(unitPrice);
   const signature = md5(`${config.merchantCode}${orderId}${paymentAmount}${config.apiKey}`);
 
-  const configuredBaseUrl = String(process.env.PUBLIC_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const configuredBaseUrl = appConfig.app.baseUrl;
   const sanitizedHost = String(host || '').replace(/[^a-zA-Z0-9.:-]/g, '');
 
   let callbackUrl = '';
@@ -451,7 +448,7 @@ function verifyDuitkuCallback(payload) {
   const { merchantCode, amount, merchantOrderId, signature } = payload || {};
 
   if (!config.apiKey) {
-    if (process.env.NODE_ENV !== 'test') return false;
+    if (!appConfig.runtime.isTest) return false;
     if (!merchantOrderId) return false;
     if (String(signature || '').toLowerCase().includes('invalid')) return false;
     return true;
@@ -479,7 +476,7 @@ function verifyDuitkuCallback(payload) {
 async function checkDuitkuStatus(orderId) {
   const config = getDuitkuConfig();
   if (!config.isConfigured) return null;
-  if (process.env.NODE_ENV === 'test' && process.env.DUITKU_LIVE_TEST !== '1') {
+  if (appConfig.runtime.isTest && !appConfig.payments.duitku.liveTest) {
     return null;
   }
 

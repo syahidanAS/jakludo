@@ -16,6 +16,7 @@ process.env.REGISTER_RATE_LIMIT = '500';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, shutdown } = require('../../index');
+const appConfig = require('../../core/config');
 const bootstrap = require('../../bootstrap/state');
 const invites = require('./invites');
 const { publicBaseUrl } = require('../../bootstrap/roomInvite');
@@ -268,6 +269,7 @@ test('socket yang tidak sedang berada di room mendapat error yang sama untuk sem
 // Di production tanpa PUBLIC_URL, link room memakai origin halaman yang dibuka pemain.
 test('tanpa PUBLIC_URL link room memakai origin browser dan tetap terkirim ke grup', async () => {
   delete process.env.PUBLIC_URL;
+  appConfig.reload();
   try {
     const alice = await register('inv_o');
     const bob = await register('inv_p');
@@ -281,6 +283,7 @@ test('tanpa PUBLIC_URL link room memakai origin browser dan tetap terkirim ke gr
     assert.equal(res.url, `https://playgo.example/?game=ludo&room=${code}`);
   } finally {
     process.env.PUBLIC_URL = PUBLIC_URL;
+    appConfig.reload();
   }
 });
 
@@ -289,6 +292,7 @@ test('publicBaseUrl: PUBLIC_URL menang, header divalidasi, header rusak ditolak'
   assert.equal(publicBaseUrl(sock({ origin: 'https://lain.example' })), PUBLIC_URL);
 
   delete process.env.PUBLIC_URL;
+  appConfig.reload();
   try {
     assert.equal(publicBaseUrl(sock({ origin: 'https://playgo.example:8443/' })), 'https://playgo.example:8443');
     assert.equal(
@@ -301,6 +305,7 @@ test('publicBaseUrl: PUBLIC_URL menang, header divalidasi, header rusak ditolak'
     assert.equal(publicBaseUrl(sock({})), undefined);
   } finally {
     process.env.PUBLIC_URL = PUBLIC_URL;
+    appConfig.reload();
   }
 });
 

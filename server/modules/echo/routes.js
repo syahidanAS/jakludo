@@ -1,5 +1,6 @@
 'use strict';
 
+const appConfig = require('../../core/config');
 const express = require('express');
 const authApi = () => require('../auth');
 const { createLimiter } = require('../../core/lib/limiter');
@@ -24,7 +25,7 @@ function requireUser(req, res) {
 
 const mutationLimiter = createLimiter({ windowMs: 60 * 1000, max: 60 });
 function limitMutation(req, res, user) {
-  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1') {
+  if (appConfig.testing.skipRateLimit) {
     return true;
   }
   if (!mutationLimiter(`echo:${user.id}`)) {

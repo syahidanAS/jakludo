@@ -6,10 +6,11 @@
 const { runPg, runPgTransaction, persistLocalFallback, getPool } = require('../../core/db');
 const { monthWib } = require('../../core/lib/wib');
 const leaderboard = require('../leaderboard');
+const appConfig = require('../../core/config');
 
 // Batas pembelian item toko per pemain, per item, per bulan (WIB) agar unsur pay-to-win terkendali.
 // Skin kosmetik tidak termasuk (dibeli lewat jalur ekonomi terpisah).
-const MONTHLY_ITEM_PURCHASE_LIMIT = Math.max(1, Number(process.env.MONTHLY_ITEM_PURCHASE_LIMIT) || 10);
+const MONTHLY_ITEM_PURCHASE_LIMIT = appConfig.shop.monthlyItemPurchaseLimit;
 
 // Pesan untuk pemain bila penulisan pembelian ke database gagal (pesan asli hanya masuk log server)
 const PURCHASE_FAILED_MESSAGE = 'Pembelian gagal diproses, coba lagi sebentar lagi.';

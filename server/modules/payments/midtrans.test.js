@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const paymentGateway = require('./paymentGateway');
+const appConfig = require('../../core/config');
 const midtrans = require('./midtrans');
 
 test('Midtrans Snap API: Gateway name is midtrans by default', () => {
@@ -89,6 +90,7 @@ test('Midtrans Snap API: Webhook signature verification and normalization', () =
   const prevKey = process.env.MIDTRANS_SERVER_KEY;
   const serverKey = 'SB-Mid-server-playgo-sandbox-key';
   process.env.MIDTRANS_SERVER_KEY = serverKey;
+  appConfig.reload();
   try {
     const orderId = 'PGD_ORDER_123';
     const statusCode = '200';
@@ -124,6 +126,7 @@ test('Midtrans Snap API: Webhook signature verification and normalization', () =
   } finally {
     if (prevKey === undefined) delete process.env.MIDTRANS_SERVER_KEY;
     else process.env.MIDTRANS_SERVER_KEY = prevKey;
+    appConfig.reload();
   }
 });
 
@@ -133,6 +136,7 @@ test('Midtrans Snap API: getMidtransConfig menyesuaikan endpoint Production/Sand
   try {
     process.env.MIDTRANS_SERVER_KEY = 'Mid-server-live-example-key';
     process.env.MIDTRANS_IS_PRODUCTION = 'false';
+    appConfig.reload();
     const prodCfg = midtrans.getMidtransConfig();
     assert.equal(prodCfg.isProduction, true);
     assert.equal(prodCfg.snapUrl, 'https://app.midtrans.com/snap/v1/transactions');
@@ -140,6 +144,7 @@ test('Midtrans Snap API: getMidtransConfig menyesuaikan endpoint Production/Sand
 
     process.env.MIDTRANS_SERVER_KEY = 'SB-Mid-server-sandbox-example-key';
     process.env.MIDTRANS_IS_PRODUCTION = 'true';
+    appConfig.reload();
     const sbCfg = midtrans.getMidtransConfig();
     assert.equal(sbCfg.isProduction, false);
     assert.equal(sbCfg.snapUrl, 'https://app.sandbox.midtrans.com/snap/v1/transactions');
@@ -149,6 +154,7 @@ test('Midtrans Snap API: getMidtransConfig menyesuaikan endpoint Production/Sand
     else process.env.MIDTRANS_SERVER_KEY = prevKey;
     if (prevProd === undefined) delete process.env.MIDTRANS_IS_PRODUCTION;
     else process.env.MIDTRANS_IS_PRODUCTION = prevProd;
+    appConfig.reload();
   }
 });
 
@@ -166,6 +172,7 @@ test('Midtrans Snap API: fallback otomatis tanpa enabled_payments saat ditolak 4
     process.env.MIDTRANS_CLIENT_KEY = 'Mid-client-live-mock-key-123';
     process.env.MIDTRANS_LIVE_TEST = '1';
     delete process.env.MIDTRANS_SIMULATION;
+    appConfig.reload();
 
     const pkg = { id: 'pkg_starter', name: 'Starter', price: 5000, totalDiamonds: 10 };
     const user = { id: 'u_live', username: 'pemain1', name: 'Pemain Satu', email: 'pemain1@gmail.com' };
@@ -233,5 +240,6 @@ test('Midtrans Snap API: fallback otomatis tanpa enabled_payments saat ditolak 4
     else process.env.MIDTRANS_LIVE_TEST = prevEnv.MIDTRANS_LIVE_TEST;
     if (prevEnv.MIDTRANS_SIMULATION === undefined) delete process.env.MIDTRANS_SIMULATION;
     else process.env.MIDTRANS_SIMULATION = prevEnv.MIDTRANS_SIMULATION;
+    appConfig.reload();
   }
 });

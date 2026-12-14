@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const appConfig = require('../../core/config');
 const coreDb = require('../../core/db');
 const {
   DEFAULT_SETTINGS,
@@ -18,7 +19,7 @@ const {
 } = require('./defaults');
 const { cloneJson } = require('./util');
 
-const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = appConfig.paths.dataDir;
 
 const LOCAL_ECHO_FILE = path.join(DATA_DIR, 'echo-state.json');
 

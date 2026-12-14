@@ -13,6 +13,7 @@ process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../../index');
+const appConfig = require('../../core/config');
 const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
 const usersApi = () => require('../users');
@@ -106,6 +107,7 @@ test('Duitku Diamond Top-Up: verifikasi signature ketat, amount mismatch, order 
   const prevDuitkuCode = process.env.DUITKU_MERCHANT_CODE;
   const prevDuitkuKey = process.env.DUITKU_API_KEY;
   process.env.PAYMENT_GATEWAY = 'duitku';
+  appConfig.reload();
 
   const userAuth = await registerUser('econ_duitku');
   const token = userAuth.token;
@@ -129,6 +131,7 @@ test('Duitku Diamond Top-Up: verifikasi signature ketat, amount mismatch, order 
   // Pastikan DUITKU_* kosong saat create agar tidak melakukan panggilan jaringan keluar pada test
   delete process.env.DUITKU_MERCHANT_CODE;
   delete process.env.DUITKU_API_KEY;
+  appConfig.reload();
 
   const createRes = await apiJson('/api/economy/topup/create', {
     method: 'POST',
@@ -161,6 +164,7 @@ test('Duitku Diamond Top-Up: verifikasi signature ketat, amount mismatch, order 
   const API_KEY = 'secret_key_for_duitku_test';
   process.env.DUITKU_MERCHANT_CODE = MERCHANT;
   process.env.DUITKU_API_KEY = API_KEY;
+  appConfig.reload();
 
   try {
     // 1. Tolak signature tidak valid
@@ -256,11 +260,13 @@ test('Duitku Diamond Top-Up: verifikasi signature ketat, amount mismatch, order 
     // 7. Uji order FAILED, EXPIRED, CANCELLED tidak mengkredit Diamonds
     delete process.env.DUITKU_MERCHANT_CODE;
     delete process.env.DUITKU_API_KEY;
+    appConfig.reload();
     const ordFail = (await apiJson('/api/economy/topup/create', { method: 'POST', token, body: { packageId: 'pkg_starter' } })).data.order;
     const ordExp = (await apiJson('/api/economy/topup/create', { method: 'POST', token, body: { packageId: 'pkg_starter' } })).data.order;
     const ordCancel = (await apiJson('/api/economy/topup/create', { method: 'POST', token, body: { packageId: 'pkg_starter' } })).data.order;
     process.env.DUITKU_MERCHANT_CODE = MERCHANT;
     process.env.DUITKU_API_KEY = API_KEY;
+    appConfig.reload();
 
     const failCb = await apiJson('/api/economy/topup/callback', {
       method: 'POST',
@@ -341,6 +347,7 @@ test('Duitku Diamond Top-Up: verifikasi signature ketat, amount mismatch, order 
     else process.env.DUITKU_MERCHANT_CODE = prevDuitkuCode;
     if (prevDuitkuKey === undefined) delete process.env.DUITKU_API_KEY;
     else process.env.DUITKU_API_KEY = prevDuitkuKey;
+    appConfig.reload();
   }
 });
 
@@ -354,6 +361,7 @@ test('DOKU Diamond Top-Up & Switch Gateway (.env): switch DOKU <-> Duitku, heade
 
   try {
     process.env.PAYMENT_GATEWAY = 'doku';
+    appConfig.reload();
     const userAuth = await registerUser('econ_doku');
     const token = userAuth.token;
 
@@ -372,10 +380,12 @@ test('DOKU Diamond Top-Up & Switch Gateway (.env): switch DOKU <-> Duitku, heade
 
     // 2. Uji switch dinamis ke Duitku lalu kembali ke DOKU via env PAYMENT_GATEWAY
     process.env.PAYMENT_GATEWAY = 'duitku';
+    appConfig.reload();
     const pkgDuitku = await apiJson('/api/economy/packages', { token });
     assert.equal(pkgDuitku.data.gateway, 'duitku');
 
     process.env.PAYMENT_GATEWAY = 'doku';
+    appConfig.reload();
     const pkgBack = await apiJson('/api/economy/packages', { token });
     assert.equal(pkgBack.data.gateway, 'doku');
 
@@ -411,6 +421,7 @@ test('DOKU Diamond Top-Up & Switch Gateway (.env): switch DOKU <-> Duitku, heade
     process.env.DOKU_CLIENT_ID = CLIENT_ID;
     process.env.DOKU_MERCHANT_CODE = CLIENT_ID;
     process.env.DOKU_SECRET_KEY = SECRET_KEY;
+    appConfig.reload();
 
     const signDokuWebhook = ({ payloadObj, targetPath, clientId = CLIENT_ID, secretKey = SECRET_KEY, requestId = 'req-doku-1' }) => {
       const rawBody = JSON.stringify(payloadObj);
@@ -514,6 +525,7 @@ test('DOKU Diamond Top-Up & Switch Gateway (.env): switch DOKU <-> Duitku, heade
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }
+    appConfig.reload();
   }
 });
 
@@ -527,6 +539,7 @@ test('Midtrans Snap API Top-Up: sandbox token, snap/qris/bank_transfer, SHA512 w
   process.env.PAYMENT_GATEWAY = 'midtrans';
   process.env.MIDTRANS_SERVER_KEY = 'SB-Mid-server-test-key-123';
   process.env.MIDTRANS_CLIENT_KEY = 'SB-Mid-client-test-key-123';
+  appConfig.reload();
 
   try {
     const playerAuth = await registerUser('midtrans_player');
@@ -640,6 +653,7 @@ test('Midtrans Snap API Top-Up: sandbox token, snap/qris/bank_transfer, SHA512 w
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
     }
+    appConfig.reload();
   }
 });
 

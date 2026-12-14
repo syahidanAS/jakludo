@@ -5,6 +5,7 @@
 // - Status API v2    : GET  https://api(.sandbox).midtrans.com/v2/{order_id}/status
 // - Cancel API v2    : POST https://api(.sandbox).midtrans.com/v2/{order_id}/cancel
 // - Callback Verify  : SHA512(order_id + status_code + gross_amount + ServerKey)
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { reloadDotEnvIfChanged } = require('../../core/config/env');
 
@@ -76,20 +77,11 @@ function findPaymentMethodMeta(code) {
   return MIDTRANS_PAYMENT_METHODS.find(m => m.code === resolvedCode) || null;
 }
 
-function stripEnvQuotes(val) {
-  return String(val || '').trim().replace(/^['"]|['"]$/g, '');
-}
-
 let lastKeyMismatchWarning = '';
 
 function getMidtransConfig() {
   reloadDotEnvIfChanged();
-  const serverKey = stripEnvQuotes(process.env.MIDTRANS_SERVER_KEY);
-  const clientKey = stripEnvQuotes(process.env.MIDTRANS_CLIENT_KEY);
-  const merchantId = stripEnvQuotes(process.env.MIDTRANS_MERCHANT_ID);
-  const envIsProd =
-    process.env.MIDTRANS_IS_PRODUCTION === 'true' ||
-    process.env.MIDTRANS_IS_PRODUCTION === '1';
+  const { serverKey, clientKey, merchantId, isProduction: envIsProd } = appConfig.payments.midtrans;
 
   let isProduction = envIsProd;
   if (serverKey.startsWith('SB-Mid-') || serverKey.startsWith('SB-')) {
@@ -275,8 +267,8 @@ async function createInvoice({
     config.serverKey.startsWith('SB-Mid-server-playgo');
 
   const shouldMockInTest =
-    (process.env.NODE_ENV === 'test' && process.env.MIDTRANS_LIVE_TEST !== '1') ||
-    process.env.MIDTRANS_SIMULATION === 'true' ||
+    (appConfig.runtime.isTest && !appConfig.payments.midtrans.liveTest) ||
+    appConfig.payments.midtrans.simulation ||
     isDummyKey;
 
   if (shouldMockInTest) {
@@ -326,7 +318,7 @@ async function createInvoice({
     throw err;
   }
 
-  const configuredBaseUrl = String(process.env.PUBLIC_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const configuredBaseUrl = appConfig.app.baseUrl;
   const sanitizedHost = String(host || '').replace(/[^a-zA-Z0-9.:-]/g, '');
 
   let returnUrl = returnUrlOverride;
@@ -524,7 +516,7 @@ async function checkMidtransStatus(orderId) {
     config.serverKey.includes('test-key') ||
     config.serverKey.startsWith('SB-Mid-server-playgo');
 
-  if (!config.isConfigured || process.env.NODE_ENV === 'test' || isDummyKey) {
+  if (!config.isConfigured || appConfig.runtime.isTest || isDummyKey) {
     return {
       statusCode: '01',
       status: '01',

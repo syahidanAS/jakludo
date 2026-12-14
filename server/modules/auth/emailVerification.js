@@ -2,6 +2,7 @@
 // alamat email untuk tampilan. Penulisan tabel users dilakukan lewat modules/users.
 'use strict';
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { persistLocalFallback } = require('../../core/db');
 const users = require('../users');
@@ -11,10 +12,7 @@ const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
 
 function isEmailVerificationRequired() {
-  const flag = String(process.env.REQUIRE_EMAIL_VERIFICATION || '').trim().toLowerCase();
-  if (flag === '0' || flag === 'false') return false;
-  if (flag === '1' || flag === 'true') return true;
-  return process.env.NODE_ENV !== 'test';
+  return appConfig.auth.requireEmailVerification;
 }
 
 function maskEmail(email) {

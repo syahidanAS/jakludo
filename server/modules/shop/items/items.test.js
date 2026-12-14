@@ -11,6 +11,7 @@ process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../../../index');
+const appConfig = require('../../../core/config');
 const bootstrap = require('../../../bootstrap/state');
 bootstrap.initLocal();
 const usersApi = () => require('../../users');
@@ -344,6 +345,7 @@ test('admin menghapus item lewat endpoint: stok di room aktif ikut hilang tanpa 
   const admin = await register();
   const prevAdmins = process.env.ADMIN_USERNAMES;
   process.env.ADMIN_USERNAMES = admin.user.username;
+  appConfig.reload();
   await buy(a.token, 'forceReturn');
   assert.equal(pa.items.forceReturn.owned, 1);
 
@@ -381,6 +383,7 @@ test('admin menghapus item lewat endpoint: stok di room aktif ikut hilang tanpa 
   } finally {
     if (prevAdmins === undefined) delete process.env.ADMIN_USERNAMES;
     else process.env.ADMIN_USERNAMES = prevAdmins;
+    appConfig.reload();
   }
 });
 

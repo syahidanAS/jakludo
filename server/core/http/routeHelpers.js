@@ -1,10 +1,11 @@
 // Helper Express tanpa logika domain, dipakai route di modules/ dan bootstrap/.
 
 const crypto = require('crypto');
+const config = require('../config');
 
 function resolvePublicUrl(req) {
-  if (process.env.PUBLIC_URL) {
-    return String(process.env.PUBLIC_URL).replace(/\/+$/, '');
+  if (config.app.publicUrl) {
+    return String(config.app.publicUrl).replace(/\/+$/, '');
   }
   const host = String(req.get('host') || '').trim();
   if (/^(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/i.test(host)) {

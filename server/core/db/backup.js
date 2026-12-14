@@ -5,8 +5,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { Pool } = require('pg');
 const { getPoolConfig } = require('./migrate');
+const config = require('../config');
 
-const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = config.paths.dataDir;
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 
 async function main() {

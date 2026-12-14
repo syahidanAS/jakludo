@@ -6,6 +6,7 @@
 // bootstrap/state.js, sehingga modul ini tidak mengimpor shop, payments, auth, economy, atau ludo.
 'use strict';
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { runPg, runPgTransaction, persistLocalFallback, getPool } = require('../../core/db');
 const { validatePassword, hashPassword, verifyPassword } = require('../../core/lib/password');
@@ -39,13 +40,7 @@ function deps() {
 }
 
 function getAdminUsernameSet() {
-  const raw = process.env.ADMIN_USERNAMES || 'admin';
-  return new Set(
-    raw
-      .split(',')
-      .map(s => s.trim().toLowerCase())
-      .filter(Boolean)
-  );
+  return new Set(appConfig.admin.usernames.map(s => s.toLowerCase()));
 }
 
 function resolveUserRole(role, username) {

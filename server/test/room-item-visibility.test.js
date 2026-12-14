@@ -17,6 +17,7 @@ process.env.REGISTER_RATE_LIMIT = '200';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../index');
+const appConfig = require('../core/config');
 const bootstrap = require('../bootstrap/state');
 const ludo = require('../modules/ludo');
 const ludoEngine = require('../modules/ludo/engine');
@@ -50,6 +51,7 @@ test.before(async () => {
   await new Promise(resolve => server.listen(0, resolve));
   url = `http://localhost:${server.address().port}`;
   process.env.ADMIN_USERNAMES = ADMIN_USERNAME;
+  appConfig.reload();
   const admin = await register(ADMIN_USERNAME, { raw: true });
   adminToken = admin.token;
 });
@@ -60,6 +62,7 @@ test.after(async () => {
   await new Promise(resolve => server.close(resolve));
   if (prevAdmins === undefined) delete process.env.ADMIN_USERNAMES;
   else process.env.ADMIN_USERNAMES = prevAdmins;
+  appConfig.reload();
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 

@@ -6,6 +6,7 @@ const usersApi = () => require('../users');
 const coreDb = require('../../core/db');
 const leaderboard = require('../leaderboard');
 const rewards = require('../rewards');
+const appConfig = require('../../core/config');
 const { isBotUserId, getBotProfile } = require('./bot');
 
 function resolveUserOrBot(userId, fallbackRating = DEFAULT_RATING) {
@@ -20,7 +21,7 @@ const LOCAL_CHESS_FILE = path.join(coreDb.DATA_DIR, 'jakludo-chess.json');
 const MAX_LOCAL_MATCHES = 300;
 const DEFAULT_RATING = 1200;
 const MIN_RATING = 100;
-const DEFAULT_K_FACTOR = Number(process.env.CHESS_ELO_K_FACTOR || 32);
+const DEFAULT_K_FACTOR = appConfig.chess.eloKFactor;
 // Angka hadiah Coins ada di modules/rewards/config.js (chess)
 const CHESS_REWARD = rewards.getRule('chess');
 const WIN_REWARD_COINS = CHESS_REWARD.win;

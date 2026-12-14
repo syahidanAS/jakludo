@@ -3,8 +3,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const config = require('../config');
 
-const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = config.paths.dataDir;
 const DB_FILE = path.join(DATA_DIR, 'jakludo.db');
 const LOCAL_STATE_FILE = path.join(DATA_DIR, 'jakludo-state.json');
 

@@ -10,8 +10,9 @@ const {
   CreateBucketCommand
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+const config = require('../config');
 
-const PRESIGN_TTL_SEC = Number(process.env.S3_PRESIGN_TTL_SEC || 600); // 10 menit
+const PRESIGN_TTL_SEC = config.s3.presignTtlSec; // default 10 menit
 
 let s3Client = null;
 let presignClient = null;
@@ -20,24 +21,9 @@ let bucketEnsured = false;
 // Mock hook untuk pengujian tanpa daemon MinIO eksternal
 let mockAdapter = null;
 
-function normalizeEndpoint(raw) {
-  const clean = String(raw || '').trim();
-  if (!clean) return '';
-  if (/^https?:\/\//i.test(clean)) return clean.replace(/\/+$/, '');
-  return `http://${clean.replace(/\/+$/, '')}`;
-}
-
-function getS3Config(env = process.env) {
-  const endpoint = normalizeEndpoint(env.S3_ENDPOINT || env.MINIO_ENDPOINT);
-  const publicEndpoint = normalizeEndpoint(env.S3_PUBLIC_ENDPOINT || env.MINIO_PUBLIC_ENDPOINT) || endpoint;
-  const accessKeyId = String(env.S3_ACCESS_KEY || env.MINIO_ACCESS_KEY || env.MINIO_ROOT_USER || '').trim();
-  const secretAccessKey = String(env.S3_SECRET_KEY || env.MINIO_SECRET_KEY || env.MINIO_ROOT_PASSWORD || '').trim();
-  const bucket = String(env.S3_BUCKET || env.MINIO_BUCKET || 'jakludo').trim();
-  const region = String(env.S3_REGION || 'us-east-1').trim();
-  const forcePathStyle = String(env.S3_FORCE_PATH_STYLE ?? 'true').toLowerCase() !== 'false';
-
-  if (!endpoint || !accessKeyId || !secretAccessKey || !bucket) return null;
-  return { endpoint, publicEndpoint, accessKeyId, secretAccessKey, bucket, region, forcePathStyle };
+// Setelan S3 dari core/config; argumen env opsional untuk membaca objek env selain process.env (tes).
+function getS3Config(env) {
+  return (env ? config.load(env) : config).s3.settings;
 }
 
 function getClients() {

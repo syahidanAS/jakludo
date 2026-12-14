@@ -3,6 +3,8 @@
 // Template email transaksional PlayGo. Semua nilai dinamis wajib di-escape (nama/username
 // berasal dari input pengguna) agar tidak ada HTML injection di kotak masuk penerima.
 
+const appConfig = require('../../core/config');
+
 const DEFAULT_PUBLIC_URL = 'https://playgo.devgate.my.id';
 const DEFAULT_LOGO_PATH = '/playgo-logo.jpg';
 
@@ -12,7 +14,7 @@ const escapeHtml = value =>
 function publicBaseUrl(override = '') {
   const custom = String(override || '').trim().replace(/\/+$/, '');
   if (/^https?:\/\//i.test(custom)) return custom;
-  const raw = String(process.env.PUBLIC_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const raw = appConfig.app.baseUrl;
   return /^https?:\/\//i.test(raw) ? raw : DEFAULT_PUBLIC_URL;
 }
 

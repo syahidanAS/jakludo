@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 
 const MAX_ROULETTE_ASSET_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -22,7 +23,7 @@ const BUILTIN_ROULETTE_ASSETS = Object.freeze([
 ]);
 
 function getAssetsDir() {
-  const dataDir = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+  const dataDir = appConfig.paths.dataDir;
   return path.join(dataDir, 'weekly-rewards-assets');
 }
 

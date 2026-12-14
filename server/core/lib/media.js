@@ -8,6 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const sharp = require('sharp');
+const config = require('../config');
 
 const MAX_IMAGE_INPUT_BYTES = 8 * 1024 * 1024; // 8 MB
 const MAX_AUDIO_INPUT_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -18,8 +19,9 @@ const AVATAR_DIMENSION = 256;
 const AVATAR_WEBP_QUALITY = 80;
 
 function resolveFfmpegBin() {
-  if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
-    return process.env.FFMPEG_PATH;
+  const ffmpegPath = config.server.ffmpegPath;
+  if (ffmpegPath && fs.existsSync(ffmpegPath)) {
+    return ffmpegPath;
   }
   for (const candidate of ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/usr/bin/ffmpeg']) {
     if (fs.existsSync(candidate)) return candidate;

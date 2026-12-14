@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { csvEscape } = require('../../core/lib/csv');
 const {
@@ -30,7 +31,7 @@ const {
 } = require('./economy');
 const { resolveSlotImageUrl } = require('./assets');
 
-const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = appConfig.paths.dataDir;
 const LOCAL_WR_FILE = path.join(DATA_DIR, 'weekly-rewards-state.json');
 
 const coreDb = require('../../core/db');

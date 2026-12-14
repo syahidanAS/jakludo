@@ -4,6 +4,7 @@
 // - Statistik & riwayat pertandingan pemain (/api/quiz/stats, /api/quiz/history)
 // - Cek room aktif (/api/quiz/active-room)
 // - Manajemen bank soal (/api/quiz/questions) yang siap dihubungkan ke Admin Panel
+const appConfig = require('../../core/config');
 const usersApi = () => require('../users');
 const authApi = () => require('../auth');
 const quizStore = require('./store');
@@ -25,11 +26,8 @@ function requireUser(req, res, message = 'Silakan login terlebih dahulu.') {
 function requireQuizAdmin(req, res) {
   const user = requireUser(req, res);
   if (!user) return null;
-  const adminUsers = String(process.env.QUIZ_ADMIN_USERNAMES || 'admin')
-    .split(',')
-    .map(s => s.trim().toLowerCase())
-    .filter(Boolean);
-  const adminKey = process.env.QUIZ_ADMIN_KEY ? String(process.env.QUIZ_ADMIN_KEY) : '';
+  const adminUsers = appConfig.admin.quizUsernames.map(s => s.toLowerCase());
+  const adminKey = appConfig.admin.quizKey;
   const headerKey = String(req.headers['x-quiz-admin-key'] || '');
 
   const isAllowed =

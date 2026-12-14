@@ -9,6 +9,7 @@ const http = require('http');
 const path = require('path');
 const { loadDotEnv } = require('./core/config/env');
 loadDotEnv();
+const config = require('./core/config');
 const bootstrap = require('./bootstrap/state');
 const coreDb = require('./core/db');
 // Muat state lokal (seed dan jakludo-state.json) sekali per proses. Init PostgreSQL menyusul di bawah.
@@ -24,14 +25,14 @@ const social = require('./modules/social/store');
 const socialEmailBackfill = require('./modules/social/emailBackfill');
 const { createApiRouter } = require('./bootstrap/routes');
 const { registerSocketHandlers } = require('./bootstrap/socket');
-const { createApp, parseCorsOrigin, attachErrorHandler, mountStaticRoutes } = require('./core/http/app');
+const { createApp, attachErrorHandler, mountStaticRoutes } = require('./core/http/app');
 const { registerSeoRoutes, registerSsrRoutes } = require('./core/http/seo');
 const { createIo } = require('./core/realtime/io');
 const metrics = require('./core/metrics');
 const roomRestore = require('./core/rooms/restore');
 
 // Klien dilayani dari origin yang sama (Vite dev memakai proxy). CORS hanya dibuka bila diminta.
-const corsOrigin = parseCorsOrigin(process.env.CORS_ORIGIN);
+const corsOrigin = config.server.corsOrigin;
 const app = createApp({ corsOrigin });
 const server = http.createServer(app);
 const io = createIo(server, { corsOrigin });
@@ -106,7 +107,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
   });
 }
 
-const PORT = process.env.PORT || 5172;
+const PORT = config.server.port;
 if (require.main === module) {
   bootstrap.init()
     .then(async () => {

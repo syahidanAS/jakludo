@@ -1,6 +1,8 @@
 // Konfigurasi terpusat permainan Snakes and Ladders (Ular Tangga) di PlayGo.
 // Seluruh posisi tangga, ular, batas waktu matchmaking, dan identitas bot disimpan di satu sumber data.
 
+const appConfig = require('../../core/config');
+
 const GAME_ID = 'snakes-and-ladders';
 const GAME_DISPLAY_NAME = 'Ular Tangga';
 const GAME_NAME = 'Snakes and Ladders';
@@ -35,19 +37,19 @@ const SNAKES = Object.freeze({
 const PLAYER_COLORS = Object.freeze(['red', 'blue', 'green', 'yellow']);
 
 // Konfigurasi Matchmaking & Tempo Permainan
-const HUMAN_SEARCH_TIMEOUT_SECONDS = Number(process.env.SNAKES_HUMAN_SEARCH_TIMEOUT || 15);
+const HUMAN_SEARCH_TIMEOUT_SECONDS = appConfig.snakes.humanSearchTimeoutSeconds;
 const HUMAN_SEARCH_TIMEOUT_MS = HUMAN_SEARCH_TIMEOUT_SECONDS * 1000;
-const BOT_FALLBACK_ENABLED = process.env.SNAKES_BOT_FALLBACK_ENABLED !== 'false';
-const MAX_PLAYERS = Number(process.env.SNAKES_MAX_PLAYERS || 4);
+const BOT_FALLBACK_ENABLED = appConfig.snakes.botFallbackEnabled;
+const MAX_PLAYERS = appConfig.snakes.maxPlayers;
 const MAX_PRIVATE_ROOM_PLAYERS = 4;
-const MATCHMAKING_QUEUE_EXPIRY_SECONDS = Number(process.env.SNAKES_QUEUE_EXPIRY || 60);
+const MATCHMAKING_QUEUE_EXPIRY_SECONDS = appConfig.snakes.queueExpirySeconds;
 const MATCHMAKING_QUEUE_EXPIRY_MS = MATCHMAKING_QUEUE_EXPIRY_SECONDS * 1000;
-const TURN_TIMEOUT_SECONDS = Number(process.env.SNAKES_TURN_TIMEOUT || 30);
+const TURN_TIMEOUT_SECONDS = appConfig.snakes.turnTimeoutSeconds;
 const TURN_TIMEOUT_MS = TURN_TIMEOUT_SECONDS * 1000;
-const BOT_ACTION_DELAY_MIN_MS = Number(process.env.SNAKES_BOT_DELAY_MIN_MS || 2000);
-const BOT_ACTION_DELAY_MAX_MS = Number(process.env.SNAKES_BOT_DELAY_MAX_MS || 2800);
-const DISCONNECT_GRACE_MS = Number(process.env.SNAKES_DISCONNECT_GRACE_MS || 60000);
-const LOBBY_EXPIRE_MS = Number(process.env.SNAKES_LOBBY_EXPIRE_MS || 5 * 60 * 1000);
+const BOT_ACTION_DELAY_MIN_MS = appConfig.snakes.botDelayMinMs;
+const BOT_ACTION_DELAY_MAX_MS = appConfig.snakes.botDelayMaxMs;
+const DISCONNECT_GRACE_MS = appConfig.snakes.disconnectGraceMs;
+const LOBBY_EXPIRE_MS = appConfig.snakes.lobbyExpireMs;
 
 // Identitas Bot dengan username organik (tetap terpisah di DB: player_type = 'bot', user_id = null)
 const ORGANIC_BOT_USERNAMES = Object.freeze([

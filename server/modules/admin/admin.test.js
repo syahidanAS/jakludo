@@ -15,6 +15,7 @@ process.env.MIDTRANS_SERVER_KEY = 'SB-Mid-server-test-key-123';
 process.env.MIDTRANS_CLIENT_KEY = 'SB-Mid-client-test-key-123';
 
 const { server, shutdown } = require('../../index');
+const appConfig = require('../../core/config');
 const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
 const usersApi = () => require('../users');
@@ -368,6 +369,7 @@ test('POST /api/admin/register-basic enforces HTTP Basic Auth and always registe
     // 1. Belum dikonfigurasi -> 503
     delete process.env.BASIC_AUTH_REGISTER_USER;
     delete process.env.BASIC_AUTH_REGISTER_PASS;
+    appConfig.reload();
     const unconfigured = await apiJson('/api/admin/register-basic', {
       method: 'POST',
       body: { username: 'pm_admin_0', password: 'Password#123' }
@@ -377,6 +379,7 @@ test('POST /api/admin/register-basic enforces HTTP Basic Auth and always registe
     // Set kredensial termasuk simbol ":" pada password untuk menguji parsing yang benar
     process.env.BASIC_AUTH_REGISTER_USER = 'postman_client';
     process.env.BASIC_AUTH_REGISTER_PASS = 'Rahasia:Postman#2026';
+    appConfig.reload();
 
     // 2. Tanpa header Authorization -> 401 + WWW-Authenticate
     const noAuth = await apiJson('/api/admin/register-basic', {
@@ -463,6 +466,7 @@ test('POST /api/admin/register-basic enforces HTTP Basic Auth and always registe
     else process.env.BASIC_AUTH_REGISTER_USER = prevUser;
     if (prevPass === undefined) delete process.env.BASIC_AUTH_REGISTER_PASS;
     else process.env.BASIC_AUTH_REGISTER_PASS = prevPass;
+    appConfig.reload();
   }
 });
 
@@ -476,6 +480,7 @@ test('Akun role admin (db role & ADMIN_USERNAMES) tidak ditampilkan di seluruh l
 
     const envAdminAuth = await registerPlayer('lb_env_admin');
     process.env.ADMIN_USERNAMES = `${prevAdminUsernames || 'admin'},${envAdminAuth.user.username}`;
+    appConfig.reload();
 
     // 1. JakLudo: beri poin & kemenangan lebih tinggi untuk kedua admin dibanding pemain biasa
     await leaderboardApi().setUserPoints(adminRoleAuth.user.id, 99999);
@@ -624,6 +629,7 @@ test('Akun role admin (db role & ADMIN_USERNAMES) tidak ditampilkan di seluruh l
   } finally {
     if (prevAdminUsernames === undefined) delete process.env.ADMIN_USERNAMES;
     else process.env.ADMIN_USERNAMES = prevAdminUsernames;
+    appConfig.reload();
   }
 });
 

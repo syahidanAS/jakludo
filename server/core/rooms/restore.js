@@ -15,28 +15,23 @@
 
 const roomSnapshot = require('./snapshot');
 const registry = require('./registry');
+const config = require('../config');
 
 // Snapshot yang lebih tua dari batas ini ditutup dan tidak dipulihkan. Dapat diatur lewat ROOM_RESTORE_MAX_AGE_MS
 // (milidetik). Nilai kosong atau tidak valid memakai default.
-const DEFAULT_RESTORE_MAX_AGE_MS = 30 * 60 * 1000;
+const DEFAULT_RESTORE_MAX_AGE_MS = config.load({}).rooms.restoreMaxAgeMs;
 
 function getRestoreMaxAgeMs() {
-  const raw = process.env.ROOM_RESTORE_MAX_AGE_MS;
-  if (raw === undefined || String(raw).trim() === '') return DEFAULT_RESTORE_MAX_AGE_MS;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_RESTORE_MAX_AGE_MS;
+  return config.rooms.restoreMaxAgeMs;
 }
 
 // Snapshot yang gagal dipulihkan dibiarkan untuk diperiksa, lalu dihapus sweep setelah batas ini (sejak kegagalan
 // tercatat). Dapat diatur lewat ROOM_FAILED_SNAPSHOT_MAX_AGE_MS (milidetik). Nilai kosong atau tidak valid memakai default.
-const DEFAULT_FAILED_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DEFAULT_FAILED_SNAPSHOT_MAX_AGE_MS = config.load({}).rooms.failedSnapshotMaxAgeMs;
 const FAILED_SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 
 function getFailedSnapshotMaxAgeMs() {
-  const raw = process.env.ROOM_FAILED_SNAPSHOT_MAX_AGE_MS;
-  if (raw === undefined || String(raw).trim() === '') return DEFAULT_FAILED_SNAPSHOT_MAX_AGE_MS;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_FAILED_SNAPSHOT_MAX_AGE_MS;
+  return config.rooms.failedSnapshotMaxAgeMs;
 }
 
 const games = new Map(); // game -> { serialize, restore, resume }

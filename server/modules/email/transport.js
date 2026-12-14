@@ -6,6 +6,7 @@
 //   memory   -> disimpan di memori (default NODE_ENV=test, untuk pengujian)
 //   disabled -> selalu gagal permanen (default production tanpa SMTP; admin bisa kirim ulang setelah dikonfigurasi)
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 
 const memoryOutbox = [];
@@ -14,14 +15,14 @@ let smtpTransporter = null;
 let smtpSignature = '';
 
 function getDriverName() {
-  const raw = String(process.env.EMAIL_DRIVER || '').trim().toLowerCase();
-  if (process.env.NODE_ENV === 'test' && process.env.ALLOW_REAL_EMAIL_IN_TEST !== '1') {
+  const raw = appConfig.email.driver;
+  if (appConfig.runtime.isTest && !appConfig.email.allowRealInTest) {
     if (raw === 'log' || raw === 'disabled') return raw;
     return 'memory';
   }
   if (['smtp', 'log', 'memory', 'disabled'].includes(raw)) return raw;
-  if (process.env.SMTP_HOST) return 'smtp';
-  if (process.env.NODE_ENV === 'production') return 'disabled';
+  if (appConfig.email.smtp.host) return 'smtp';
+  if (appConfig.runtime.isProduction) return 'disabled';
   return 'log';
 }
 
@@ -35,15 +36,15 @@ function extractEmailAddress(raw) {
 }
 
 function getFromAddress() {
-  const displayName = String(process.env.EMAIL_FROM_NAME || 'PlayGo').replace(/["\r\n]/g, '').trim() || 'PlayGo';
-  const raw = String(process.env.EMAIL_FROM || '').trim();
+  const displayName = String(appConfig.email.fromName).replace(/["\r\n]/g, '').trim() || 'PlayGo';
+  const raw = appConfig.email.from;
   if (raw) {
     if (/<[^>\s]+@[^>\s]+>/.test(raw)) return raw;
     const bare = extractEmailAddress(raw);
     if (bare) return `"${displayName}" <${bare}>`;
     return raw;
   }
-  const smtpUser = extractEmailAddress(process.env.SMTP_USER);
+  const smtpUser = extractEmailAddress(appConfig.email.smtp.user);
   if (smtpUser) return `"${displayName}" <${smtpUser}>`;
   return `"${displayName}" <no-reply@playgo.local>`;
 }
@@ -58,12 +59,12 @@ function getSenderDomain(fromHeader = getFromAddress()) {
 }
 
 function getReplyToAddress(fromHeader = getFromAddress()) {
-  const custom = String(process.env.EMAIL_REPLY_TO || '').trim();
+  const custom = appConfig.email.replyTo;
   return custom || fromHeader;
 }
 
 function getEnvelopeFrom(fromHeader = getFromAddress()) {
-  const smtpUser = extractEmailAddress(process.env.SMTP_USER);
+  const smtpUser = extractEmailAddress(appConfig.email.smtp.user);
   if (smtpUser) return smtpUser;
   return extractEmailAddress(fromHeader);
 }
@@ -81,20 +82,21 @@ function getSmtpTransporter() {
   } catch {
     throw permanentError('Paket "nodemailer" belum terpasang. Jalankan: npm install nodemailer');
   }
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const secure = process.env.SMTP_SECURE ? ['1', 'true', 'yes'].includes(String(process.env.SMTP_SECURE).toLowerCase()) : port === 465;
+  const smtp = appConfig.email.smtp;
+  const port = smtp.port;
+  const secure = smtp.secure ?? port === 465;
   const senderDomain = getSenderDomain();
-  const signature = [process.env.SMTP_HOST, port, secure, process.env.SMTP_USER, senderDomain].join('|');
-  if (!process.env.SMTP_HOST) throw permanentError('SMTP_HOST belum dikonfigurasi.');
+  const signature = [smtp.host, port, secure, smtp.user, senderDomain].join('|');
+  if (!smtp.host) throw permanentError('SMTP_HOST belum dikonfigurasi.');
   if (!smtpTransporter || smtpSignature !== signature) {
     smtpTransporter = nodemailer.createTransport({
       name: senderDomain,
-      host: process.env.SMTP_HOST,
+      host: smtp.host,
       port,
       secure,
       pool: true,
       maxConnections: 3,
-      auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || '' } : undefined,
+      auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
       connectionTimeout: 15000,
       greetingTimeout: 10000,
       socketTimeout: 20000
@@ -163,7 +165,7 @@ function describe() {
   return {
     driver,
     from: getFromAddress(),
-    smtpHost: driver === 'smtp' ? String(process.env.SMTP_HOST || '') : null,
+    smtpHost: driver === 'smtp' ? String(appConfig.email.smtp.host) : null,
     configured: driver === 'smtp' || driver === 'memory' || driver === 'log'
   };
 }

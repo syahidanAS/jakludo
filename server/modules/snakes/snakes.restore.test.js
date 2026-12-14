@@ -15,6 +15,7 @@ process.env.NODE_ENV = 'test';
 delete process.env.ROOM_RESTORE_MAX_AGE_MS;
 
 const { server, shutdown } = require('../../index');
+const appConfig = require('../../core/config');
 const leaderboard = require('../leaderboard');
 const events = require('../../core/events');
 const registry = require('../../core/rooms/registry');
@@ -254,6 +255,7 @@ test('batas umur ular tangga bisa diatur lewat ROOM_RESTORE_MAX_AGE_MS', async (
   const code = createLobby(host, guest);
   const saved = process.env.ROOM_RESTORE_MAX_AGE_MS;
   process.env.ROOM_RESTORE_MAX_AGE_MS = String(10 * MINUTE);
+  appConfig.reload();
   try {
     snakesEngine.closeAllRoomsForShutdown();
     // Masih dalam batas 10 menit: dipulihkan
@@ -266,5 +268,6 @@ test('batas umur ular tangga bisa diatur lewat ROOM_RESTORE_MAX_AGE_MS', async (
   } finally {
     if (saved === undefined) delete process.env.ROOM_RESTORE_MAX_AGE_MS;
     else process.env.ROOM_RESTORE_MAX_AGE_MS = saved;
+    appConfig.reload();
   }
 });

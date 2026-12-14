@@ -1,6 +1,8 @@
 // Verifikasi token identitas Google OAuth / Google Identity Services (GIS).
 // Menggunakan endpoint resmi tokeninfo dari Google untuk memvalidasi JWT ID Token secara aman.
 
+const appConfig = require('../../core/config');
+
 async function verifyGoogleIdToken(idToken) {
   if (typeof idToken !== 'string' || !idToken.trim()) {
     return { error: 'Token Google tidak boleh kosong.' };
@@ -9,7 +11,7 @@ async function verifyGoogleIdToken(idToken) {
   const cleanToken = idToken.trim();
 
   // Dukungan token simulasi HANYA untuk pengujian unit (NODE_ENV === 'test')
-  if (process.env.NODE_ENV === 'test' && cleanToken.startsWith('mock_google_token_')) {
+  if (appConfig.runtime.isTest && cleanToken.startsWith('mock_google_token_')) {
     try {
       const jsonPart = cleanToken.replace(/^mock_google_token_/, '');
       const decoded = JSON.parse(Buffer.from(jsonPart, 'base64').toString('utf8'));
@@ -48,7 +50,7 @@ async function verifyGoogleIdToken(idToken) {
     }
 
     // Validasi Client ID jika dikonfigurasi di environment
-    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    const expectedClientId = appConfig.google.clientId;
     if (expectedClientId && payload.aud !== expectedClientId) {
       return { error: 'Client ID Google tidak sesuai dengan aplikasi ini.' };
     }
@@ -75,8 +77,8 @@ async function exchangeGoogleAuthCode(code, redirectUri) {
     return { error: 'Kode otorisasi Google tidak valid.' };
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const clientId = appConfig.google.clientId;
+  const clientSecret = appConfig.google.clientSecret;
   if (!clientId) {
     return { error: 'GOOGLE_CLIENT_ID belum dikonfigurasi di file .env server.' };
   }

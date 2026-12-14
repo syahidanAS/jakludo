@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 
 const helpers = require('../../testing/helpers');
 const dataDir = helpers.useTempDataDir();
+const appConfig = require('../../core/config');
 const { server, rooms, shutdown } = require('../../index');
 const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
@@ -303,6 +304,7 @@ test('Verifikasi Email Akun Manual: wajib verifikasi sebelum login/bermain, cool
   const prevEmailDriver = process.env.EMAIL_DRIVER;
   process.env.REQUIRE_EMAIL_VERIFICATION = '1';
   process.env.EMAIL_DRIVER = 'memory';
+  appConfig.reload();
   emailQueue.resetForTests();
 
   try {
@@ -433,5 +435,6 @@ test('Verifikasi Email Akun Manual: wajib verifikasi sebelum login/bermain, cool
     else process.env.REQUIRE_EMAIL_VERIFICATION = prevReqVerif;
     if (prevEmailDriver === undefined) delete process.env.EMAIL_DRIVER;
     else process.env.EMAIL_DRIVER = prevEmailDriver;
+    appConfig.reload();
   }
 });

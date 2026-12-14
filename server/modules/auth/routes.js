@@ -1,5 +1,6 @@
 // Route autentikasi: cek ketersediaan, daftar, masuk, verifikasi email, Google, dan sesi.
 
+const appConfig = require('../../core/config');
 const users = require('../users');
 const accounts = require('./accounts');
 const emailVerification = require('./emailVerification');
@@ -12,19 +13,19 @@ const { asyncRoute, bearerToken, resolvePublicUrl, safeEqualString } = require('
 const { requireUser, withKing } = require('../users');
 
 const loginLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: 20 });
-const registerLimiter = createLimiter({ windowMs: 60 * 60 * 1000, max: Number(process.env.REGISTER_RATE_LIMIT || 30) });
-const googleAuthLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: Number(process.env.GOOGLE_AUTH_RATE_LIMIT || 30) });
-const basicRegisterLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: Number(process.env.BASIC_REGISTER_RATE_LIMIT || 60) });
-const availabilityLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: Number(process.env.AVAILABILITY_RATE_LIMIT || 120) });
-const verifyEmailLimiter = createLimiter({ windowMs: 15 * 60 * 1000, max: Number(process.env.VERIFY_EMAIL_RATE_LIMIT || 30) });
-const resendVerifyLimiter = createLimiter({ windowMs: 15 * 60 * 1000, max: Number(process.env.RESEND_VERIFY_RATE_LIMIT || 10) });
+const registerLimiter = createLimiter({ windowMs: 60 * 60 * 1000, max: appConfig.auth.rateLimits.register });
+const googleAuthLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: appConfig.auth.rateLimits.googleAuth });
+const basicRegisterLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: appConfig.auth.rateLimits.basicRegister });
+const availabilityLimiter = createLimiter({ windowMs: 10 * 60 * 1000, max: appConfig.auth.rateLimits.availability });
+const verifyEmailLimiter = createLimiter({ windowMs: 15 * 60 * 1000, max: appConfig.auth.rateLimits.verifyEmail });
+const resendVerifyLimiter = createLimiter({ windowMs: 15 * 60 * 1000, max: appConfig.auth.rateLimits.resendVerify });
 
 function verifyBasicAuthRegister(req, res) {
-  if (process.env.NODE_ENV !== 'test') {
+  if (!appConfig.runtime.isTest) {
     reloadDotEnvIfChanged();
   }
-  const expectedUser = String(process.env.BASIC_AUTH_REGISTER_USER || '').trim();
-  const expectedPass = String(process.env.BASIC_AUTH_REGISTER_PASS || '');
+  const expectedUser = appConfig.admin.basicRegisterUser;
+  const expectedPass = appConfig.admin.basicRegisterPass;
 
   if (!expectedUser || !expectedPass) {
     res.status(503).json({
@@ -71,7 +72,7 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
   }
   // Cek ketersediaan username dan/atau email sebelum registrasi manual (real-time + pra-submit)
   api.get('/auth/check-availability', (req, res) => {
-    if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1')) {
+    if (!(appConfig.testing.skipRateLimit)) {
       if (!availabilityLimiter(req.ip)) {
         return res.status(429).json({ success: false, error: 'Terlalu banyak permintaan pemeriksaan akun. Coba lagi sebentar.' });
       }
@@ -153,7 +154,7 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
 
   // Endpoint registrasi akun ADMIN langsung dari Postman/API klien menggunakan HTTP Basic Auth (tanpa reCAPTCHA)
   api.post('/admin/register-basic', asyncRoute(async (req, res) => {
-    if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1')) {
+    if (!(appConfig.testing.skipRateLimit)) {
       if (!basicRegisterLimiter(req.ip)) {
         return res.status(429).json({ success: false, error: 'Terlalu banyak permintaan ke register API. Coba lagi sebentar.' });
       }
@@ -252,7 +253,7 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
   });
 
   api.post('/auth/verify-email', asyncRoute(async (req, res) => {
-    if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1')) {
+    if (!(appConfig.testing.skipRateLimit)) {
       if (!verifyEmailLimiter(req.ip)) {
         return res.status(429).json({ success: false, error: 'Terlalu banyak percobaan verifikasi. Coba lagi sebentar.' });
       }
@@ -278,7 +279,7 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
   }));
 
   api.post('/auth/resend-verification', asyncRoute(async (req, res) => {
-    if (!(process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1')) {
+    if (!(appConfig.testing.skipRateLimit)) {
       if (!resendVerifyLimiter(req.ip)) {
         return res.status(429).json({ success: false, error: 'Terlalu banyak permintaan kirim ulang verifikasi. Coba lagi sebentar.' });
       }
@@ -324,22 +325,14 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
 
   api.get('/auth/recaptcha/config', (req, res) => {
     loadDotEnv(true);
-    const config = recaptcha.getRecaptchaConfig();
-    res.json({
-      success: true,
-      enabled: config.isConfigured && Boolean(config.siteKey),
-      siteKey: config.siteKey
-    });
+    const { siteKey, isConfigured } = appConfig.recaptcha;
+    res.json({ success: true, enabled: isConfigured && Boolean(siteKey), siteKey });
   });
 
   api.get('/auth/google/config', (req, res) => {
     loadDotEnv(true);
-    const clientId = process.env.GOOGLE_CLIENT_ID || '';
-    res.json({
-      success: true,
-      enabled: Boolean(clientId),
-      clientId
-    });
+    const { clientId } = appConfig.google;
+    res.json({ success: true, enabled: Boolean(clientId), clientId });
   });
 
   api.post('/auth/google', asyncRoute(async (req, res) => {
@@ -350,7 +343,7 @@ function registerAuthRoutes(api, { recordAdminAudit, sendAccountVerificationEmai
     const { credential, code, redirectUri, testUser, referralCode } = req.body || {};
 
     let googleProfile;
-    if (testUser && process.env.NODE_ENV === 'test') {
+    if (testUser && appConfig.runtime.isTest) {
       googleProfile = testUser;
     } else if (code) {
       const verified = await exchangeGoogleAuthCode(code, redirectUri);

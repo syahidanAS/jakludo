@@ -12,6 +12,7 @@ process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, rooms, shutdown } = require('../index');
+const appConfig = require('../core/config');
 const bootstrap = require('../bootstrap/state');
 bootstrap.initLocal();
 const leaderboardApi = () => require('../modules/leaderboard');
@@ -79,11 +80,13 @@ test('Security 1: Google OAuth mock token DITOLAK saat NODE_ENV bukan test', asy
 
   try {
     process.env.NODE_ENV = 'production';
+    appConfig.reload();
     const prodRes = await verifyGoogleIdToken(mockToken);
     assert.ok(prodRes.error, 'Token simulasi wajib ditolak di production');
     assert.equal(prodRes.email, undefined);
   } finally {
     process.env.NODE_ENV = prevEnv;
+    appConfig.reload();
   }
 
   // Di mode test tetap bekerja

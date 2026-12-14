@@ -3,6 +3,7 @@
 // - Request Payment : POST /checkout/v1/payment
 // - Check Status    : GET  /orders/v1/status/:invoiceNumber
 // - Callback Auth   : Header Signature: HMACSHA256=<base64(hmac_sha256(secretKey, components))>
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const { reloadDotEnvIfChanged } = require('../../core/config/env');
 
@@ -78,12 +79,7 @@ function findPaymentMethodMeta(code) {
 
 function getDokuConfig() {
   reloadDotEnvIfChanged();
-  const clientId = String(process.env.DOKU_CLIENT_ID || process.env.DOKU_MERCHANT_CODE || '').trim();
-  const secretKey = String(process.env.DOKU_SECRET_KEY || process.env.DOKU_API_KEY || '').trim();
-  const merchantCode = String(process.env.DOKU_MERCHANT_CODE || clientId || '').trim();
-  const isProduction =
-    process.env.DOKU_IS_PRODUCTION === 'true' ||
-    process.env.DOKU_IS_PRODUCTION === '1';
+  const { clientId, secretKey, merchantCode, isProduction, callbackUrl, returnUrl } = appConfig.payments.doku;
 
   const baseUrl = isProduction
     ? 'https://api.doku.com'
@@ -99,8 +95,8 @@ function getDokuConfig() {
     baseUrl,
     checkoutUrl: `${baseUrl}/checkout/v1/payment`,
     statusBaseUrl: `${baseUrl}/orders/v1/status`,
-    callbackUrl: String(process.env.DOKU_CALLBACK_URL || '').trim(),
-    returnUrl: String(process.env.DOKU_RETURN_URL || '').trim()
+    callbackUrl,
+    returnUrl
   };
 }
 
@@ -229,7 +225,7 @@ function verifyDokuCallback(payload = {}, headers = {}) {
   ).trim();
 
   if (!config.secretKey) {
-    if (process.env.NODE_ENV !== 'test') return false;
+    if (!appConfig.runtime.isTest) return false;
     if (!normalized.merchantOrderId) return false;
     const sigText = String(headerSig || payload?.signature || '').toLowerCase();
     if (sigText.includes('invalid') || sigText.includes('wrong') || sigText.includes('fake')) return false;
@@ -315,7 +311,7 @@ async function getPaymentMethods(amount = 10000) {
 }
 
 function resolveUrls({ config, host, callbackPath, returnUrlOverride }) {
-  const configuredBaseUrl = String(process.env.PUBLIC_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const configuredBaseUrl = appConfig.app.baseUrl;
   const sanitizedHost = String(host || '').replace(/[^a-zA-Z0-9.:-]/g, '');
 
   let callbackUrl = '';
@@ -369,10 +365,10 @@ async function createInvoice({
   const selectedCode = isAllMethods ? 'ALL' : methodMeta.code;
 
   const shouldMockInTest =
-    process.env.NODE_ENV === 'test' &&
-    process.env.DOKU_LIVE_TEST !== '1';
+    appConfig.runtime.isTest &&
+    !appConfig.payments.doku.liveTest;
 
-  if (shouldMockInTest || (!config.isConfigured && process.env.NODE_ENV === 'test')) {
+  if (shouldMockInTest || (!config.isConfigured && appConfig.runtime.isTest)) {
     const isQris = methodMeta.category === 'qris';
     const isVa = methodMeta.category === 'va';
     const mockQrString = isQris
@@ -722,7 +718,7 @@ async function fetchDokuOrderStatus({ baseUrl, config, orderId }) {
 async function checkDokuStatus(orderId) {
   const config = getDokuConfig();
   if (!config.isConfigured) return null;
-  if (process.env.NODE_ENV === 'test' && process.env.DOKU_LIVE_TEST !== '1') {
+  if (appConfig.runtime.isTest && !appConfig.payments.doku.liveTest) {
     return null;
   }
 

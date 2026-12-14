@@ -1,17 +1,11 @@
 // Google reCAPTCHA v3 verification service
 // Dokumentasi: https://developers.google.com/recaptcha/docs/v3
 
-function getRecaptchaConfig() {
-  const siteKey = (process.env.RECAPTCHA_SITE_KEY || '').trim();
-  const secretKey = (process.env.RECAPTCHA_SECRET_KEY || '').trim();
-  const minScore = Number(process.env.RECAPTCHA_MIN_SCORE || 0.5);
+const config = require('../config');
 
-  return {
-    siteKey,
-    secretKey,
-    minScore: isNaN(minScore) ? 0.5 : minScore,
-    isConfigured: Boolean(secretKey)
-  };
+function getRecaptchaConfig() {
+  const { siteKey, secretKey, minScore, isConfigured } = config.recaptcha;
+  return { siteKey, secretKey, minScore, isConfigured };
 }
 
 /**
@@ -31,7 +25,7 @@ async function verifyRecaptchaToken({ token, expectedAction = '', remoteIp = '' 
   }
 
   // Khusus mode pengujian otomatis (NODE_ENV=test)
-  if (process.env.NODE_ENV === 'test') {
+  if (config.runtime.isTest) {
     if (!token || token.startsWith('mock_') || token.startsWith('test_')) {
       return { success: true, bypassed: true, score: 1.0 };
     }

@@ -5,9 +5,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 
-const DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DATA_DIR = appConfig.paths.dataDir;
 const LOCAL_ECONOMY_FILE = path.join(DATA_DIR, 'economy-state.json');
 
 const ALLOWED_RARITIES = ['Common', 'Rare', 'Epic', 'Legendary'];

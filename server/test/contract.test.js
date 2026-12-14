@@ -38,6 +38,7 @@ http.createServer = function (...args) {
 };
 const { io: ioClient } = require('socket.io-client');
 const { server, io, shutdown } = require('../index');
+const appConfig = require('../core/config');
 // Fungsi pemilik data (pengganti fasad db.js); index.js sudah memuat state lokal.
 const usersApi = () => require('../modules/users');
 const authApi = () => require('../modules/auth');
@@ -763,6 +764,7 @@ test('bentuk respons HTTP top-up, toko, ekonomi, sosial, referral, weekly reward
     saved[key] = process.env[key];
     delete process.env[key];
   }
+  appConfig.reload();
   try {
       const call = async (label, method, urlPath, token, body) => {
       const init = { method, headers: {} };
@@ -870,5 +872,6 @@ test('bentuk respons HTTP top-up, toko, ekonomi, sosial, referral, weekly reward
       if (saved[key] === undefined) delete process.env[key];
       else process.env[key] = saved[key];
     }
+    appConfig.reload();
   }
 });

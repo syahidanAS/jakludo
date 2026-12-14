@@ -18,9 +18,10 @@ const events = require('../../core/events');
 const roomCodes = require('../../core/rooms/registry');
 const roomRestore = require('../../core/rooms/restore');
 const rewards = require('../rewards');
+const appConfig = require('../../core/config');
 
-const DISCONNECT_GRACE_MS = Number(process.env.CHESS_DISCONNECT_GRACE_MS || 60_000);
-const LOBBY_EXPIRE_MS = Number(process.env.CHESS_LOBBY_EXPIRE_MS || 5 * 60 * 1000);
+const DISCONNECT_GRACE_MS = appConfig.chess.disconnectGraceMs;
+const LOBBY_EXPIRE_MS = appConfig.chess.lobbyExpireMs;
 const DRAW_OFFER_EXPIRE_MS = 30_000;
 const CLOCK_TICK_MS = 250;
 // Rekaman match 'active' yang tidak punya room hidup dan sudah lewat batas umur pemulihan ditutup (lihat sweepStaleMatches)

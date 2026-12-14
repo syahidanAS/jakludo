@@ -36,58 +36,16 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "${PORT:-5172}:5172"
+      - "${PORT:-5172}:${PORT:-5172}"
+    # Semua setelan aplikasi dibaca dari .env; yang tidak diisi memakai default di server/core/config/index.js.
     env_file:
       - .env
-    environment:
-      - NODE_ENV=production
-      - PORT=5172
-      # Isi 1 jika diakses lewat Nginx reverse proxy agar rate limit login memakai IP asli pemain
-      - TRUST_PROXY=${TRUST_PROXY:-0}
-      # Koneksi ke container postgres menggunakan variabel terpisah (aman untuk karakter spesial apa pun di password)
-      - PGHOST=${PGHOST:-postgres}
-      - PGPORT=${PGPORT:-5432}
-      - PGUSER=${POSTGRES_USER:-jakludo}
-      - PGPASSWORD=${POSTGRES_PASSWORD:-jakludo_secret}
-      - PGDATABASE=${POSTGRES_DB:-jakludo}
-      - PGSSLMODE=${PGSSLMODE:-}
-      # Konfigurasi MinIO / S3 Object Storage untuk media grup (foto & voice note)
-      - S3_ENDPOINT=${S3_ENDPOINT:-}
-      - S3_PUBLIC_ENDPOINT=${S3_PUBLIC_ENDPOINT:-}
-      - S3_ACCESS_KEY=${S3_ACCESS_KEY:-}
-      - S3_SECRET_KEY=${S3_SECRET_KEY:-}
-      - S3_BUCKET=${S3_BUCKET:-jakludo}
-      - S3_REGION=${S3_REGION:-us-east-1}
-      - S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE:-true}
-      - S3_PRESIGN_TTL_SEC=${S3_PRESIGN_TTL_SEC:-600}
-      # Otomatis terhubung ke container postgres di jaringan internal Docker (bebas bentrok port host)
-      - DATABASE_URL=${DATABASE_URL:-postgresql://${POSTGRES_USER:-jakludo}:${POSTGRES_PASSWORD:-jakludo_secret}@postgres:5432/${POSTGRES_DB:-jakludo}}
-      - PGSSLMODE=${PGSSLMODE:-}
-      # Google OAuth 2.0 (Sign-In with Google)
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-      # Payment Gateway aktif ('midtrans', 'doku', atau 'duitku')
-      - PAYMENT_GATEWAY=${PAYMENT_GATEWAY:-midtrans}
-      # Midtrans Core API
-      - MIDTRANS_SERVER_KEY=${MIDTRANS_SERVER_KEY:-}
-      - MIDTRANS_CLIENT_KEY=${MIDTRANS_CLIENT_KEY:-}
-      - MIDTRANS_MERCHANT_ID=${MIDTRANS_MERCHANT_ID:-}
-      - MIDTRANS_IS_PRODUCTION=${MIDTRANS_IS_PRODUCTION:-false}
-      # Duitku Payment Gateway (POP)
-      - DUITKU_MERCHANT_CODE=${DUITKU_MERCHANT_CODE:-}
-      - DUITKU_API_KEY=${DUITKU_API_KEY:-}
-      - DUITKU_IS_PRODUCTION=${DUITKU_IS_PRODUCTION:-0}
-      - DUITKU_CALLBACK_URL=${DUITKU_CALLBACK_URL:-}
-      # Google reCAPTCHA v3
-      - RECAPTCHA_SITE_KEY=${RECAPTCHA_SITE_KEY:-}
-      - RECAPTCHA_SECRET_KEY=${RECAPTCHA_SECRET_KEY:-}
-      - RECAPTCHA_MIN_SCORE=${RECAPTCHA_MIN_SCORE:-0.5}
     volumes:
       # Folder data lokal tetap di-mount agar saat pertama kali deploy dengan PostgreSQL,
       # file jakludo.db lama otomatis dimigrasikan ke PostgreSQL dan hasil backup tersimpan di host.
       - ./server/data:/app/server/data
     healthcheck:
-      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5172/health" ]
+      test: [ "CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:$${PORT:-5172}/health" ]
       interval: 30s
       timeout: 5s
       retries: 3

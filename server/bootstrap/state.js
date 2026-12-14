@@ -244,7 +244,7 @@ async function init(options = {}) {
   initPromise = (async () => {
     core.reopen();
     const customPool = options.pool || null;
-    const poolConfig = customPool ? null : getPoolConfig(options.env || process.env);
+    const poolConfig = customPool ? null : getPoolConfig(options.env);
 
     if (customPool || poolConfig) {
       if (!customPool && poolConfig) {

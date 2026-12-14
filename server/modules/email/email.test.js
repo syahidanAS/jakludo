@@ -14,6 +14,7 @@ process.env.EMAIL_QUEUE_POLL_MS = '40';
 process.env.EMAIL_QUEUE_BASE_BACKOFF_MS = '25';
 
 const bootstrap = require('../../bootstrap/state');
+const appConfig = require('../../core/config');
 bootstrap.initLocal();
 const authApi = () => require('../auth');
 const templates = require('./templates');
@@ -337,6 +338,7 @@ test('transport menormalkan header anti-spam & resendJob me-refresh template ter
   process.env.EMAIL_FROM = 'noreply@devgate.my.id';
   process.env.SMTP_USER = 'noreply@devgate.my.id';
   delete process.env.EMAIL_REPLY_TO;
+  appConfig.reload();
 
   try {
     transport.setMemoryBehavior(() => {
@@ -385,6 +387,7 @@ test('transport menormalkan header anti-spam & resendJob me-refresh template ter
     else process.env.SMTP_USER = prevSmtpUser;
     if (prevReplyTo === undefined) delete process.env.EMAIL_REPLY_TO;
     else process.env.EMAIL_REPLY_TO = prevReplyTo;
+    appConfig.reload();
   }
 });
 

@@ -1,4 +1,5 @@
 // Alur permainan: giliran, dadu, langkah bidak, pemakaian item, dan keputusan perisai.
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const shop = require('../shop');
 const leaderboard = require('../leaderboard');
@@ -270,7 +271,7 @@ function triggerTurn(room, { preserveClock = false } = {}) {
 
   if (currentPlayer.isBot) {
     if (room.dice === null) {
-      const rollDelay = process.env.NODE_ENV === 'test' ? 120 : 850 + Math.floor(Math.random() * 850);
+      const rollDelay = appConfig.runtime.isTest ? 120 : 850 + Math.floor(Math.random() * 850);
       room.botTimeout = roomTimeout(room, () => {
         if (room.players[room.turn]?.id === currentPlayer.id && room.dice === null && !room.animatingMove) {
           handleRoll(room, currentPlayer.id);
@@ -298,7 +299,7 @@ function triggerTurn(room, { preserveClock = false } = {}) {
 function scheduleAutoMove(room, player, isAuto) {
   const bestPawn = chooseBestPawn(room, player, room.dice);
   if (bestPawn === null) return;
-  const moveDelay = process.env.NODE_ENV === 'test' ? 150 : (player.isBot ? 650 + Math.floor(Math.random() * 750) : 800);
+  const moveDelay = appConfig.runtime.isTest ? 150 : (player.isBot ? 650 + Math.floor(Math.random() * 750) : 800);
   room.botTimeout = roomTimeout(room, () => {
     if (room.players[room.turn]?.id === player.id && room.dice !== null && !room.animatingMove) {
       handleMove(room, player.id, bestPawn, isAuto);

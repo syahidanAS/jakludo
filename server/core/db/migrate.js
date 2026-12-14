@@ -13,78 +13,19 @@ const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { Pool } = require('pg');
 const { loadDotEnv, reloadDotEnvIfChanged } = require('../config/env');
+const config = require('../config');
+const { parseDatabaseUrl } = config;
 
 const MIGRATIONS_DIR = path.join(__dirname, 'migrations');
-const DEFAULT_DATA_DIR = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+const DEFAULT_DATA_DIR = config.paths.dataDir;
 // Kunci advisory lock khusus JakLudo agar migrasi paralel antar container aman
 const MIGRATION_LOCK_ID = 74656231;
 
-// Parse URL PostgreSQL secara aman walaupun password mengandung karakter spesial (@, #, !, :, /, %)
-// yang membuat `new URL()` bawaan pg-connection-string gagal dengan ERR_INVALID_URL.
-function parseDatabaseUrl(rawUrl) {
-  const clean = String(rawUrl || '').trim();
-  const match = clean.match(/^postgres(?:ql)?:\/\/([^:]+):(.+)@([^@/:]+)(?::(\d+))?\/([^?#]+)(?:\?(.*))?$/i);
-  if (!match) return null;
-  const [, rawUser, rawPassword, host, portStr, rawDb] = match;
-  const safeDecode = str => {
-    try {
-      return decodeURIComponent(str);
-    } catch {
-      return str;
-    }
-  };
-  return {
-    host,
-    port: Number(portStr || 5432),
-    user: safeDecode(rawUser),
-    password: safeDecode(rawPassword),
-    database: safeDecode(rawDb)
-  };
-}
-
-function getPoolConfig(env = process.env) {
+// Konfigurasi pool dibangun di core/config (prioritas PGHOST > DATABASE_URL > PGUSER/POSTGRES_USER).
+// Argumen env opsional dipakai tes dan bootstrap.init({ env }) untuk membaca objek env selain process.env.
+function getPoolConfig(env) {
   loadDotEnv();
-  const connectionString = String(env.DATABASE_URL || '').trim();
-  const host = env.PGHOST || '';
-  const database = env.PGDATABASE || env.POSTGRES_DB || '';
-  const hasPgVars = Boolean(connectionString || host || env.PGUSER || env.POSTGRES_USER);
-  if (!hasPgVars) return null;
-
-  const sslMode = String(env.PGSSLMODE || '').toLowerCase();
-  const ssl = sslMode === 'require' || sslMode === 'verify-full'
-    ? { rejectUnauthorized: sslMode === 'verify-full' }
-    : undefined;
-
-  // Jika PGHOST diset (mis. di dalam Docker Compose), prioritaskan parameter terpisah
-  // agar password dengan karakter spesial tidak pernah gagal di-parse sebagai URL.
-  let connParams;
-  if (host) {
-    connParams = {
-      host,
-      port: Number(env.PGPORT || 5432),
-      user: env.PGUSER || env.POSTGRES_USER || 'jakludo',
-      password: env.PGPASSWORD ?? env.POSTGRES_PASSWORD ?? '',
-      database: database || 'jakludo'
-    };
-  } else if (connectionString) {
-    connParams = parseDatabaseUrl(connectionString) || { connectionString };
-  } else {
-    connParams = {
-      host: '127.0.0.1',
-      port: Number(env.PGPORT || env.POSTGRES_PORT || 5432),
-      user: env.PGUSER || env.POSTGRES_USER || 'jakludo',
-      password: env.PGPASSWORD ?? env.POSTGRES_PASSWORD ?? '',
-      database: database || 'jakludo'
-    };
-  }
-
-  return {
-    ...connParams,
-    max: Number(env.PGPOOL_MAX || 10),
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
-    ...(ssl ? { ssl } : {})
-  };
+  return (env ? config.load(env) : config).db.poolConfig;
 }
 
 function listMigrationFiles(dir = MIGRATIONS_DIR) {

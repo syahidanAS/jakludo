@@ -1,5 +1,6 @@
 // REST API Dual Currency (Coins + Diamonds), Konversi, Multi-Gateway Top-Up (DOKU/Duitku), & Admin Economy.
 // Rute skin Ludo didaftarkan modul skin (lihat parameter ludoSkinRoutes).
+const appConfig = require('../../core/config');
 const express = require('express');
 const usersApi = () => require('../users');
 const authApi = () => require('../auth');
@@ -41,7 +42,7 @@ function requireAdmin(req, res) {
 function createSimpleLimiter({ max = 25, windowMs = 60 * 1000 } = {}) {
   const allow = createLimiter({ windowMs, max });
   return (req, res, next) => {
-    if (process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_IN_TEST !== '1') {
+    if (appConfig.testing.skipRateLimit) {
       return next();
     }
     const user = resolveUser(req);
@@ -187,7 +188,7 @@ function registerEconomyRoutes(api, { paymentGateway, ludoSkinRoutes } = {}) {
 
   // Fallback GET jika browser user diarahkan ke URL callback (Back to Merchant)
   router.get('/economy/topup/callback', (req, res) => {
-    const targetUrl = process.env.PUBLIC_URL || process.env.APP_URL || '/';
+    const targetUrl = appConfig.app.publicUrl || appConfig.app.appUrl || '/';
     return res.redirect(302, targetUrl);
   });
 

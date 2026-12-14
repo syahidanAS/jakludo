@@ -1,7 +1,10 @@
 // Pemuat file .env di root repository. Dipakai bersama oleh server, migrasi, dan layanan pembayaran.
 // State mtime hanya ada di sini, sehingga semua pemanggil berbagi satu salinan.
+// Setiap kali .env dimuat, config server ikut dimuat ulang (hot-reload .env hanya berlaku di dev lokal;
+// di Docker .env tidak ada di dalam container).
 const fs = require('fs');
 const path = require('path');
+const config = require('./index');
 
 // Root repository: server/core/config -> ../../../.env
 const ENV_FILE = path.join(__dirname, '../../../.env');
@@ -9,6 +12,11 @@ let lastEnvMtimeMs = 0;
 
 function loadDotEnv(force = false) {
   if (process.env.NODE_ENV === 'test') return;
+  readDotEnv(force);
+  config.reload();
+}
+
+function readDotEnv(force) {
   try {
     if (fs.existsSync(ENV_FILE)) {
       lastEnvMtimeMs = fs.statSync(ENV_FILE).mtimeMs;

@@ -4,19 +4,14 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-
-// Origin CORS dari env CORS_ORIGIN (dipisah koma). Null berarti CORS tidak dibuka.
-function parseCorsOrigin(raw) {
-  return raw ? raw.split(',').map(s => s.trim()) : null;
-}
+const config = require('../config');
 
 // Membuat app Express dasar. Urutan middleware di sini harus tetap sama seperti sebelum dipindah.
 function createApp({ corsOrigin = null } = {}) {
   const app = express();
   // Set TRUST_PROXY=1 jika server berada di belakang Nginx / Cloudflare Tunnel agar req.ip memakai IP asli
-  if (process.env.TRUST_PROXY && process.env.TRUST_PROXY !== '0') {
-    app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
-  }
+  const trustProxy = config.server.trustProxy;
+  if (trustProxy !== null) app.set('trust proxy', trustProxy);
   // Klien dilayani dari origin yang sama (Vite dev memakai proxy). CORS hanya dibuka bila diminta.
   if (corsOrigin) app.use(cors({ origin: corsOrigin }));
 
@@ -87,4 +82,4 @@ function mountStaticRoutes(app, { dist }) {
   }));
 }
 
-module.exports = { createApp, parseCorsOrigin, attachErrorHandler, mountStaticRoutes };
+module.exports = { createApp, attachErrorHandler, mountStaticRoutes };

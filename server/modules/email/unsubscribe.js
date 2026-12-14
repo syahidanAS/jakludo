@@ -8,9 +8,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const coreDb = require('../../core/db');
+const appConfig = require('../../core/config');
 
 function getOptOutFile() {
-  const dir = process.env.JAKLUDO_DATA_DIR || path.join(__dirname, '..', '..', 'data');
+  const dir = appConfig.paths.dataDir;
   return path.join(dir, 'email-opt-outs.json');
 }
 
@@ -18,7 +19,7 @@ const optOuts = new Map(); // normalized email -> { email, reason, createdAt }
 
 function getSigningSecret() {
   return (
-    String(process.env.EMAIL_UNSUBSCRIBE_SECRET || process.env.SESSION_SECRET || process.env.SMTP_PASS || '').trim() ||
+    appConfig.email.unsubscribeSecret ||
     'playgo-weekly-rewards-unsub-secret-v1'
   );
 }

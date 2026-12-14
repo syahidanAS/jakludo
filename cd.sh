@@ -50,7 +50,6 @@ SERVICE="jakludo"
 CONTAINER="jakludo-app"
 IMAGE="devgate/playgo"
 PLATFORM="${PLATFORM:-linux/amd64}"
-HEALTH_URL="http://localhost:5172/health"
 HEALTH_TIMEOUT_SEC="${HEALTH_TIMEOUT_SEC:-120}"
 MAIN_BRANCH="${MAIN_BRANCH:-main}"
 LOCK_FILE="${TMPDIR:-/tmp}/jakludo-cd.lock"
@@ -59,7 +58,8 @@ LOCK_FILE="${TMPDIR:-/tmp}/jakludo-cd.lock"
 wait_healthy() {
     waited=0
     while [ "$waited" -lt "$HEALTH_TIMEOUT_SEC" ]; do
-        if docker exec "$CONTAINER" wget -q --spider "$HEALTH_URL" >/dev/null 2>&1; then
+        # Port dibaca dari env container (PORT di .env, default 5172)
+        if docker exec "$CONTAINER" sh -c 'wget -q --spider "http://localhost:${PORT:-5172}/health"' >/dev/null 2>&1; then
             return 0
         fi
         sleep 3

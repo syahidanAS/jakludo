@@ -21,6 +21,7 @@
 // Pembuatan kunci mode server dilakukan malas saat user pertama kali butuh kunci (GET /me atau public key).
 'use strict';
 
+const appConfig = require('../../core/config');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -148,7 +149,7 @@ let serverKeyCache = null;
 
 function loadServerKey() {
   if (serverKeyCache) return serverKeyCache;
-  const fromEnv = String(process.env.CHAT_SERVER_KEY || '').trim();
+  const fromEnv = appConfig.chat.serverKey;
   if (fromEnv) {
     const buf = Buffer.from(fromEnv, 'base64');
     if (buf.length !== 32) throw new Error('CHAT_SERVER_KEY harus 32 byte dalam base64.');
