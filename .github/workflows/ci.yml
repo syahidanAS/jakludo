@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Dipanggil cd.yml supaya deploy hanya jalan setelah build dan tes lulus.
+  workflow_call:
 
 permissions:
   contents: read

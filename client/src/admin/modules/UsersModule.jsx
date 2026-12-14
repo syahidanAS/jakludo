@@ -112,6 +112,7 @@ export default function UsersModule({ currentUser, onToast }) {
       email: user.email || '',
       role: user.role || (user.isAdmin ? 'admin' : 'player'),
       newPassword: '',
+      resetAck: false,
       points: Number(user.points ?? 0),
       diamonds: Number(user.diamonds ?? 0),
       diamondReason: '',
@@ -164,6 +165,10 @@ export default function UsersModule({ currentUser, onToast }) {
   const handleEditSubmit = async e => {
     e.preventDefault();
     if (!editForm || !editTarget) return;
+    if (editForm.newPassword && !editForm.resetAck) {
+      onToast?.('error', 'Centang konfirmasi reset password dulu. Pemain tidak bisa lagi membaca pesan terenkripsi lama.');
+      return;
+    }
     setEditBusy(true);
     try {
       const payload = {
@@ -761,6 +766,21 @@ export default function UsersModule({ currentUser, onToast }) {
                     })}
                   </div>
                 )}
+                {editForm.newPassword && (
+                  <div className="adm-chat-reset-warning" role="alert">
+                    <p>
+                      <strong>Kunci chat pemain diganti.</strong> Pemain tidak bisa lagi membaca pesan terenkripsi lama yang dikirim atau diterimanya. Teman tetap bisa mengirim pesan; kunci chat baru dibuat dari password baru saat pemain login.
+                    </p>
+                    <label className="adm-check">
+                      <input
+                        type="checkbox"
+                        checked={editForm.resetAck}
+                        onChange={e => setEditForm(f => ({ ...f, resetAck: e.target.checked }))}
+                      />
+                      <span>Saya mengerti dan tetap ingin mereset password</span>
+                    </label>
+                  </div>
+                )}
               </div>
               <div className="adm-field">
                 <label className="adm-label">Alasan Perubahan Diamonds (Audit)</label>
@@ -819,7 +839,11 @@ export default function UsersModule({ currentUser, onToast }) {
                 >
                   Batal
                 </button>
-                <button type="submit" className="adm-btn adm-btn--primary" disabled={editBusy}>
+                <button
+                  type="submit"
+                  className="adm-btn adm-btn--primary"
+                  disabled={editBusy || (Boolean(editForm.newPassword) && !editForm.resetAck)}
+                >
                   {editBusy ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>
               </div>

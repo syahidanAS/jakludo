@@ -18,7 +18,8 @@ export default function GlobalModals({
   openProfile,
   initialChatFriendId,
   setShowReferralPrompt,
-  setWeeklyRewardsRevision
+  setWeeklyRewardsRevision,
+  joinRoomFromInvite
 }) {
   return (
     <Suspense fallback={null}>
@@ -67,6 +68,7 @@ export default function GlobalModals({
           initialChatFriendId={initialChatFriendId}
           onViewProfile={openProfile}
           onOpenAuth={open('auth')}
+          onJoinRoom={joinRoomFromInvite}
         />
       )}
       {!isMobileFeaturePage && modal === 'groups' && (
@@ -79,6 +81,7 @@ export default function GlobalModals({
           quizActions={quiz.actions}
           snakesActions={snakes.actions}
           onSelectGameMode={mode => navigateTo({ mode })}
+          onJoinRoom={joinRoomFromInvite}
           onViewProfile={openProfile}
           onOpenAuth={open('auth')}
         />

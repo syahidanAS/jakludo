@@ -22,3 +22,6 @@ graphify-out/
 .DS_Store
 .idea/
 .vscode/
+
+# Salinan sementara cd.sh saat deploy dari runner GitHub Actions
+.cd.sh.run

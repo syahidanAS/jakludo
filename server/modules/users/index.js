@@ -5,6 +5,7 @@
 const session = require('./session');
 const repo = require('./repository');
 const validation = require('./validation');
+const chatKeys = require('./chatKeys');
 
 module.exports = {
   // Penyusunan (bootstrap/state.js): dependensi disuntik sekali dan potongan state didaftarkan ke core/db
@@ -57,6 +58,17 @@ module.exports = {
   persistEmailVerified: repo.persistEmailVerified,
   persistVerificationToken: repo.persistVerificationToken,
   persistGoogleLink: repo.persistGoogleLink,
+
+  // Kunci chat end-to-end (public key dan kunci milik user; lihat chatKeys.js)
+  chatKeys: {
+    stateSlice: chatKeys.stateSlice,
+    ChatKeyConflictError: chatKeys.ChatKeyConflictError,
+    getOwnKeyForClient: chatKeys.getOwnKeyForClient,
+    getPublicKeysFor: chatKeys.getPublicKeysFor,
+    getPublicKeyHistoryFor: chatKeys.getPublicKeyHistoryFor,
+    getRow: chatKeys.getRow,
+    saveOwnKey: chatKeys.saveOwnKey
+  },
 
   // Identitas dari token dan pemeriksaan admin (dipakai route modul lain)
   requireUser: session.requireUser,

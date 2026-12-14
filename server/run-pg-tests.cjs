@@ -21,6 +21,7 @@ const READY_TIMEOUT_MS = 60_000;
 const TEST_FILES = [
   path.join(__dirname, 'core', 'db', 'db.pg.test.js'),
   path.join(__dirname, 'modules', 'social', 'chat.test.js'),
+  path.join(__dirname, 'modules', 'social', 'groupChatKeys.test.js'),
   path.join(__dirname, 'modules', 'snakes', 'snakes.restart.test.js'),
   path.join(__dirname, 'modules', 'chess', 'chess.restart.test.js'),
   path.join(__dirname, 'modules', 'rewards', 'rewards.restart.test.js'),

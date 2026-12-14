@@ -18,6 +18,7 @@ const { io: ioClient } = require('socket.io-client');
 const { server, shutdown } = require('../../index');
 const bootstrap = require('../../bootstrap/state');
 const invites = require('./invites');
+const { publicBaseUrl } = require('../../bootstrap/roomInvite');
 bootstrap.initLocal();
 
 const PUBLIC_URL = 'https://playgo.test';
@@ -39,8 +40,8 @@ test.after(async () => {
   fs.rmSync(dataDir, { recursive: true, force: true });
 });
 
-function connect() {
-  const c = ioClient(url, { forceNew: true, transports: ['websocket'] });
+function connect(extraHeaders) {
+  const c = ioClient(url, { forceNew: true, transports: ['websocket'], ...(extraHeaders ? { extraHeaders } : {}) });
   clients.push(c);
   return new Promise(resolve => c.on('connect', () => resolve(c)));
 }
@@ -76,8 +77,8 @@ async function makeFriends(a, b) {
 }
 
 // Socket yang sudah diidentifikasi dianggap online oleh layanan social.
-async function identify(user) {
-  const sock = await connect();
+async function identify(user, extraHeaders) {
+  const sock = await connect(extraHeaders);
   await emitAck(sock, 'social:identify', { token: user.token });
   return sock;
 }
@@ -261,6 +262,45 @@ test('socket yang tidak sedang berada di room mendapat error yang sama untuk sem
     const res = await emitAck(aSock, event, payload);
     assert.equal(res.ok, false, event);
     assert.equal(res.error, ROOM_CLOSED, event);
+  }
+});
+
+// Di production tanpa PUBLIC_URL, link room memakai origin halaman yang dibuka pemain.
+test('tanpa PUBLIC_URL link room memakai origin browser dan tetap terkirim ke grup', async () => {
+  delete process.env.PUBLIC_URL;
+  try {
+    const alice = await register('inv_o');
+    const bob = await register('inv_p');
+    await makeFriends(alice, bob);
+    const aSock = await identify(alice, { origin: 'https://playgo.example' });
+    const groupId = await makeGroup(alice, [bob]);
+    const code = await GAMES[0].create(aSock, alice);
+
+    const res = await emitAck(aSock, 'room:share_chat', { target: { type: 'group', id: groupId } });
+    assert.equal(res.ok, true, res.error);
+    assert.equal(res.url, `https://playgo.example/?game=ludo&room=${code}`);
+  } finally {
+    process.env.PUBLIC_URL = PUBLIC_URL;
+  }
+});
+
+test('publicBaseUrl: PUBLIC_URL menang, header divalidasi, header rusak ditolak', () => {
+  const sock = (headers, secure = false) => ({ handshake: { headers, secure } });
+  assert.equal(publicBaseUrl(sock({ origin: 'https://lain.example' })), PUBLIC_URL);
+
+  delete process.env.PUBLIC_URL;
+  try {
+    assert.equal(publicBaseUrl(sock({ origin: 'https://playgo.example:8443/' })), 'https://playgo.example:8443');
+    assert.equal(
+      publicBaseUrl(sock({ host: '127.0.0.1:5273', 'x-forwarded-host': 'playgo.example', 'x-forwarded-proto': 'https' })),
+      'https://playgo.example'
+    );
+    assert.equal(publicBaseUrl(sock({ host: 'playgo.example' }, true)), 'https://playgo.example');
+    assert.equal(publicBaseUrl(sock({ origin: 'javascript:alert(1)', host: 'playgo.example' })), 'http://playgo.example');
+    assert.equal(publicBaseUrl(sock({ host: 'evil.example/<script>' })), undefined);
+    assert.equal(publicBaseUrl(sock({})), undefined);
+  } finally {
+    process.env.PUBLIC_URL = PUBLIC_URL;
   }
 });
 

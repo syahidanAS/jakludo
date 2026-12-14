@@ -40,7 +40,8 @@ export default function AppScreens({
   pwa,
   markWeeklyPromoSeen,
   setShowWeeklyPromo,
-  setFeedbackModalState
+  setFeedbackModalState,
+  joinRoomFromInvite
 }) {
   return modal === 'shop' ? (
     <Suspense
@@ -85,6 +86,7 @@ export default function AppScreens({
           initialChatFriendId={initialChatFriendId}
           onViewProfile={openProfile}
           onOpenAuth={open('auth')}
+          onJoinRoom={joinRoomFromInvite}
         />
       )}
       {modal === 'groups' && (
@@ -98,6 +100,7 @@ export default function AppScreens({
           quizActions={quiz.actions}
           snakesActions={snakes.actions}
           onSelectGameMode={mode => navigateTo({ mode })}
+          onJoinRoom={joinRoomFromInvite}
           onViewProfile={openProfile}
           onOpenAuth={open('auth')}
         />

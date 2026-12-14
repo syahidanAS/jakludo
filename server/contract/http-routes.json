@@ -158,6 +158,22 @@
   },
   {
     "kind": "route",
+    "method": "GET",
+    "path": "/api/chat-keys/me",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "PUT",
+    "path": "/api/chat-keys/me",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
     "method": "PUT",
     "path": "/api/auth/profile",
     "handlers": [
@@ -371,6 +387,22 @@
   {
     "kind": "route",
     "method": "GET",
+    "path": "/api/chat-keys",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/chat-keys/history",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
     "path": "/api/friends/:userId/messages",
     "handlers": [
       "<anonymous>"
@@ -526,6 +558,30 @@
     "kind": "route",
     "method": "POST",
     "path": "/api/groups/:id/messages",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/chat-keys",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "GET",
+    "path": "/api/groups/:id/chat-keys/pending",
+    "handlers": [
+      "<anonymous>"
+    ]
+  },
+  {
+    "kind": "route",
+    "method": "POST",
+    "path": "/api/groups/:id/chat-keys",
     "handlers": [
       "<anonymous>"
     ]

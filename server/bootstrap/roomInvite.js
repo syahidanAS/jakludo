@@ -13,14 +13,27 @@ function reply(cb, payload) {
   if (typeof cb === 'function') cb(payload);
 }
 
-// Origin publik untuk link room, dibaca dari handshake dengan aturan yang sama seperti route HTTP.
+const ORIGIN_RE = /^(https?):\/\/([a-z0-9.-]+(?::\d{1,5})?)\/?$/i;
+const HOST_RE = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
+
+// Origin publik untuk link room. Urutan: PUBLIC_URL, header Origin dari browser (halaman yang sedang
+// dibuka pemain), lalu X-Forwarded-Host/Host. Semua nilai dari header divalidasi hanya http/https dan
+// host berformat domain/IP + port. Berbeda dengan resolvePublicUrl untuk redirect pembayaran yang
+// ketat, link ini hanya teks chat yang dikirim pemain sendiri, jadi aman memakai origin browser.
 function publicBaseUrl(socket) {
   const handshake = socket.handshake || {};
   const headers = handshake.headers || {};
-  return resolvePublicUrl({
-    get: name => headers[String(name).toLowerCase()],
-    protocol: handshake.secure ? 'https' : 'http'
-  });
+  const fromEnv = resolvePublicUrl({ get: () => '', protocol: 'http' });
+  if (fromEnv) return fromEnv;
+
+  const origin = ORIGIN_RE.exec(String(headers.origin || '').trim());
+  if (origin) return `${origin[1].toLowerCase()}://${origin[2]}`;
+
+  const first = value => String(value || '').split(',')[0].trim();
+  const host = first(headers['x-forwarded-host']) || first(headers.host);
+  if (!HOST_RE.test(host)) return undefined;
+  const proto = first(headers['x-forwarded-proto']).toLowerCase() === 'https' || handshake.secure ? 'https' : 'http';
+  return `${proto}://${host}`;
 }
 
 function register(_io, socket) {
@@ -44,4 +57,4 @@ function register(_io, socket) {
   });
 }
 
-module.exports = { register };
+module.exports = { register, publicBaseUrl };

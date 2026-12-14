@@ -3,6 +3,7 @@ import Modal from '../../../shared/components/Modal';
 import { useBackHandler } from '../../../backHandlers';
 import Icon from '../../../shared/components/Icon';
 import VoiceNotePlayer, { formatDuration } from './VoiceNotePlayer';
+import ChatKeyPrompt from './ChatKeyPrompt';
 import {
   ChatReplyBanner,
   ChatReplyButton,
@@ -16,6 +17,8 @@ import {
   startVoiceRecording
 } from './media';
 import { sound } from '../../../shared/audio/sound';
+import { parseRoomInviteLink } from '../../../shared/utils/roomInviteLink';
+import ChatRoomInviteCard from './ChatRoomInviteCard';
 
 function UserAvatar({ user, className = 'social-avatar', size = 38 }) {
   const val = user?.avatar;
@@ -48,7 +51,7 @@ function previewDirectMessage(msg, currentUserId) {
   return `${prefix}${msg.text || ''}`;
 }
 
-function DirectChatView({ friend, currentUser, social, onBack, onViewProfile }) {
+function DirectChatView({ friend, currentUser, social, onBack, onViewProfile, onJoinRoom }) {
   const [messages, setMessages] = useState([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -103,13 +106,15 @@ function DirectChatView({ friend, currentUser, social, onBack, onViewProfile }) 
     }
   }, [friendId, social.actions, scrollToBottom]);
 
+  // Saat kunci chat terbuka (setelah password), riwayat dimuat ulang supaya pesan terenkripsi terbaca
+  const chatReady = social.chatKey?.status === 'ready';
   useEffect(() => {
     social.actions.setActiveDmFriend(friendId);
     fetchInitialMessages();
     return () => {
       social.actions.setActiveDmFriend('');
     };
-  }, [friendId, social.actions, fetchInitialMessages]);
+  }, [friendId, social.actions, fetchInitialMessages, chatReady]);
 
   useEffect(() => {
     return () => {
@@ -364,6 +369,7 @@ function DirectChatView({ friend, currentUser, social, onBack, onViewProfile }) 
       </div>
 
       <div className="group-chat">
+        <ChatKeyPrompt chatKey={social.chatKey} onUnlock={social.actions.unlockChat} />
         <div className="group-chat__messages" ref={listRef} onScroll={onScrollList}>
           {hasMore && (
             <div className="group-chat__more">
@@ -391,6 +397,7 @@ function DirectChatView({ friend, currentUser, social, onBack, onViewProfile }) 
               const isMe = currentUser && msg.senderId === currentUser.id;
               const senderName = isMe ? 'Kamu' : msg.sender?.name || friend.name;
               const isHighlighted = highlightedId === msg.id;
+              const roomInvite = msg.type === 'text' ? parseRoomInviteLink(msg.text) : null;
               return (
                 <div
                   key={msg.id}
@@ -445,6 +452,9 @@ function DirectChatView({ friend, currentUser, social, onBack, onViewProfile }) 
                       )}
 
                       {msg.text && <p className="gmsg__text">{msg.text}</p>}
+                      {roomInvite && (
+                        <ChatRoomInviteCard invite={roomInvite} onJoin={onJoinRoom} />
+                      )}
                     </div>
 
                     <ChatReplyButton
@@ -605,7 +615,8 @@ export default function FriendsModal({
   social,
   initialChatFriendId = '',
   onViewProfile,
-  onOpenAuth
+  onOpenAuth,
+  onJoinRoom
 }) {
   const [username, setUsername] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -617,6 +628,12 @@ export default function FriendsModal({
   useBackHandler(isOpen && !!activeFriendId, () => setActiveFriendId(''));
 
   const avatarInputRef = useRef(null);
+
+  // Gabung room dari kartu undangan di chat, lalu tutup modal seperti saat memilih mode game lain.
+  const handleJoinRoomInvite = (code, gameType) => {
+    onJoinRoom?.(code, gameType);
+    onClose?.();
+  };
 
   const { friends, incoming, outgoing, friendsLoading, unreadDmByFriend = {}, actions } = social;
 
@@ -759,6 +776,7 @@ export default function FriendsModal({
           social={social}
           onBack={() => setActiveFriendId('')}
           onViewProfile={onViewProfile}
+          onJoinRoom={handleJoinRoomInvite}
         />
       ) : (
         <div className="social-stack">

@@ -29,9 +29,7 @@ services:
         max-file: "3"
 
   jakludo:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: devgate/playgo:latest
     container_name: jakludo-app
     restart: unless-stopped
     depends_on:

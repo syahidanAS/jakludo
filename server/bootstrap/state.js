@@ -36,6 +36,7 @@ const { DATA_DIR, DB_FILE, LOCAL_STATE_FILE } = core;
 
 // Urutan pendaftaran = urutan memuat jakludo-state.json (kunci ditulis dalam urutan tetap oleh core/db).
 core.registerStateSlice(users.stateSlice);
+core.registerStateSlice(users.chatKeys.stateSlice);
 core.registerStateSlice(shop.stateSlice);
 core.registerStateSlice(auth.sessionsSlice);
 core.registerStateSlice(leaderboard.stateSlice);

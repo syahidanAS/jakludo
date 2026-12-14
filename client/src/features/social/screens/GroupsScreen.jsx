@@ -22,6 +22,7 @@ export default function GroupsScreen({
   quizActions,
   snakesActions,
   onSelectGameMode,
+  onJoinRoom,
   onViewProfile,
   onOpenAuth
 }) {
@@ -162,9 +163,12 @@ export default function GroupsScreen({
     onClose();
   };
 
+  // Dipakai tombol "Gabung match" dan kartu undangan room di chat. onJoinRoom mendukung semua game undangan.
   const handleJoinMatch = (matchCode, matchGameType = 'ludo') => {
     if (!matchCode) return;
-    if (matchGameType === 'quiz') {
+    if (onJoinRoom) {
+      onJoinRoom(matchCode, matchGameType);
+    } else if (matchGameType === 'quiz') {
       onSelectGameMode?.('quiz');
       quizActions?.joinRoomByCode?.(matchCode);
     } else if (matchGameType === 'snakes') {

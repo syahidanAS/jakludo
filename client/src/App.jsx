@@ -601,6 +601,26 @@ export default function App() {
     roomRef.current.inChessBattle ||
     roomRef.current.inSnakesBattle;
 
+  // Masuk ke room dari undangan (toast atau kartu link di chat). Dipakai juga oleh FriendsModal dan GroupsScreen.
+  const joinRoomFromInvite = (targetCode, inviteGameType) => {
+    if (inviteGameType === 'quiz') {
+      navigateTo({ mode: 'quiz' });
+      quiz.actions.joinRoomByCode(targetCode);
+    } else if (inviteGameType === 'chess') {
+      navigateTo({ mode: 'chess' });
+      chess.actions.joinRoomByCode(targetCode);
+    } else if (inviteGameType === 'snakes') {
+      navigateTo({ mode: 'snakes' });
+      snakes.actions.joinRoomByCode(targetCode);
+    } else if (inviteGameType === 'echo_race') {
+      setPendingEchoRaceCode(targetCode);
+      navigateTo({ mode: 'echo' });
+    } else {
+      navigateTo({ mode: 'ludo' });
+      game.actions.joinRoom(targetCode);
+    }
+  };
+
   const showBottomNav =
     !inGame &&
     !(gameMode === 'echo' && !modal) &&
@@ -673,22 +693,7 @@ export default function App() {
         reactions={game.reactions}
         onAcceptRoomInvite={(targetCode, inviteGameType) => {
           social.actions.dismissRoomInvite();
-          if (inviteGameType === 'quiz') {
-            navigateTo({ mode: 'quiz' });
-            quiz.actions.joinRoomByCode(targetCode);
-          } else if (inviteGameType === 'chess') {
-            navigateTo({ mode: 'chess' });
-            chess.actions.joinRoomByCode(targetCode);
-          } else if (inviteGameType === 'snakes') {
-            navigateTo({ mode: 'snakes' });
-            snakes.actions.joinRoomByCode(targetCode);
-          } else if (inviteGameType === 'echo_race') {
-            setPendingEchoRaceCode(targetCode);
-            navigateTo({ mode: 'echo' });
-          } else {
-            navigateTo({ mode: 'ludo' });
-            game.actions.joinRoom(targetCode);
-          }
+          joinRoomFromInvite(targetCode, inviteGameType);
         }}
         onDismissRoomInvite={social.actions.dismissRoomInvite}
         onOpenChat={() => {
@@ -749,6 +754,7 @@ export default function App() {
         markWeeklyPromoSeen={markWeeklyPromoSeen}
         setShowWeeklyPromo={setShowWeeklyPromo}
         setFeedbackModalState={setFeedbackModalState}
+        joinRoomFromInvite={joinRoomFromInvite}
       />
 
       {!inGame && !isMobileFeaturePage && !(gameMode === 'echo' && !modal) && (
@@ -789,6 +795,7 @@ export default function App() {
         initialChatFriendId={initialChatFriendId}
         setShowReferralPrompt={setShowReferralPrompt}
         setWeeklyRewardsRevision={setWeeklyRewardsRevision}
+        joinRoomFromInvite={joinRoomFromInvite}
       />
       <PlayerProfileModal
         userId={profileUserId}

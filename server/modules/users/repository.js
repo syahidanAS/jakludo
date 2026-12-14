@@ -11,6 +11,7 @@ const { runPg, runPgTransaction, persistLocalFallback, getPool } = require('../.
 const { validatePassword, hashPassword, verifyPassword } = require('../../core/lib/password');
 const leaderboard = require('../leaderboard');
 const { validateUsername, validateEmail } = require('./validation');
+const chatKeys = require('./chatKeys');
 
 const REFERRAL_REWARD_COINS = 50; // Hadiah 50 coins saat kode referral digunakan oleh pendaftar baru
 
@@ -641,7 +642,7 @@ async function updateUserEmail(userId, email) {
   return sanitizeUser(findUserById(userId));
 }
 
-async function updateUserProfile(userId, { name, username, email, currentPassword, newPassword } = {}) {
+async function updateUserProfile(userId, { name, username, email, currentPassword, newPassword, chatKey } = {}) {
   const row = state.usersById.get(userId);
   if (!row) return { error: 'Pemain tidak ditemukan.' };
 
@@ -702,6 +703,16 @@ async function updateUserProfile(userId, { name, username, email, currentPasswor
     nextPasswordHash = await hashPassword(newPassword);
   }
 
+  // Ganti password wajib membawa kunci chat yang sudah dibungkus ulang dengan password baru (satu request, satu transaksi)
+  let keyPlan = null;
+  if (newPassword) {
+    if (!chatKey || typeof chatKey !== 'object') {
+      return { error: 'Kunci chat wajib dikirim bersama password baru.', status: 400 };
+    }
+    keyPlan = chatKeys.planOwnKeyWrite(userId, chatKey, chatKey.expectedVersion);
+    if (keyPlan.error) return { error: keyPlan.error, status: keyPlan.status };
+  }
+
   // Update PostgreSQL jika aktif
   if (getPool()) {
     try {
@@ -713,8 +724,10 @@ async function updateUserProfile(userId, { name, username, email, currentPasswor
           [nextName, nextUsername, nextEmail, nextPasswordHash, userId]
         );
         await leaderboard.setNameTx(client, userId, nextName, nextUsername);
+        if (keyPlan) await chatKeys.writeOwnKeyTx(client, keyPlan);
       });
     } catch (err) {
+      if (err.chatKeyConflict) return { error: err.message, status: 409 };
       if (String(err.code) === '23505' || String(err.message).includes('unique')) {
         return { error: 'Username atau email sudah digunakan oleh akun lain.' };
       }
@@ -749,6 +762,7 @@ async function updateUserProfile(userId, { name, username, email, currentPasswor
     lb.username = nextUsername;
   }
 
+  if (keyPlan) chatKeys.applyOwnKeyToState(keyPlan);
   persistLocalFallback();
 
   return { success: true, user: sanitizeUser(findUserById(userId)) };
@@ -946,11 +960,15 @@ async function adminUpdateUser(userId, { name, username, email, role, newPasswor
   }
 
   let nextPasswordHash = row.passwordHash;
-  if (newPassword !== undefined && newPassword !== null && String(newPassword) !== '') {
+  // Reset password admin: kunci chat mode password lama tidak bisa dibuka lagi. Kunci mode server sementara dibuat
+  // (lihat chatKeys.planKeyReset) supaya teman tetap bisa mengirim DM.
+  const passwordReset = newPassword !== undefined && newPassword !== null && String(newPassword) !== '';
+  if (passwordReset) {
     const passValid = validatePassword(newPassword);
     if (!passValid.valid) return { error: passValid.message, status: 400 };
     nextPasswordHash = await hashPassword(newPassword);
   }
+  const keyReset = passwordReset ? chatKeys.planKeyReset(userId) : null;
 
   const curEntry = leaderboard.ensureLeaderboardEntry(row);
   let nextPoints = Number(curEntry.points || 0);
@@ -978,8 +996,10 @@ async function adminUpdateUser(userId, { name, username, email, role, newPasswor
           authType: nextAuthType
         });
         await leaderboard.setAdminFieldsTx(client, userId, { name: nextName, username: nextUsername, authType: nextAuthType, points: nextPoints });
+        if (keyReset) await chatKeys.resetKeyTx(client, keyReset);
       });
     } catch (err) {
+      if (err.chatKeyConflict) return { error: err.message, status: 409 };
       if (String(err.code) === '23505' || String(err.message).includes('unique')) {
         return { error: 'Username atau email sudah digunakan oleh akun lain.', status: 400 };
       }
@@ -1007,6 +1027,7 @@ async function adminUpdateUser(userId, { name, username, email, role, newPasswor
   row.passwordHash = nextPasswordHash;
   row.role = nextRole;
   row.authType = nextAuthType;
+  if (keyReset) chatKeys.applyKeyResetToState(keyReset);
 
   curEntry.name = nextName;
   curEntry.username = nextUsername;
@@ -1038,6 +1059,7 @@ async function adminDeleteUser(userId) {
 
   deps().sessions.forgetUserSessions(userId);
   deps().payments.forgetUser(userId);
+  chatKeys.forgetUserInState(userId);
   state.referralsByReferrer.delete(userId);
   for (const [refId, ref] of state.referrals.entries()) {
     if (ref.referrerId === userId || ref.referredUserId === userId) {

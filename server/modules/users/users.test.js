@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const helpers = require('../../testing/helpers');
+const chatKeyFixture = require('../../testing/chatKeyFixture');
 const dataDir = helpers.useTempDataDir();
 const { server, rooms, shutdown } = require('../../index');
 const bootstrap = require('../../bootstrap/state');
@@ -80,12 +81,14 @@ test('Update profil: nama, username, email, dan password', async () => {
     },
     body: JSON.stringify({
       currentPassword: 'WrongPassword',
-      newPassword: newPassword
+      newPassword: newPassword,
+      chatKey: await chatKeyFixture.rewrapPayloadFor(url, token)
     })
   });
   assert.equal(badPassRes.status, 400);
 
-  // 5. Update password dengan password lama yang benar -> harus berhasil
+  // 5. Update password dengan password lama yang benar -> harus berhasil. Kunci user masih mode server (versi 1),
+  // jadi kunci password memakai pasangan baru dengan versi berikutnya (lihat chatKeys.js).
   const goodPassRes = await fetch(`${url}/api/auth/profile`, {
     method: 'PUT',
     headers: {
@@ -94,7 +97,8 @@ test('Update profil: nama, username, email, dan password', async () => {
     },
     body: JSON.stringify({
       currentPassword: oldPassword,
-      newPassword: newPassword
+      newPassword: newPassword,
+      chatKey: chatKeyFixture.clientKeyPayload({ expectedVersion: 1 })
     })
   });
   assert.equal(goodPassRes.status, 200);

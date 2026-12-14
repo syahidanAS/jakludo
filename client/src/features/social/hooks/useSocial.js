@@ -1,7 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { storage } from '../../../shared/utils/storage';
 import { sound } from '../../../shared/audio/sound';
 import { notify } from '../../../shared/utils/notifications';
+import {
+  encryptDirectText,
+  encryptGroupText,
+  getChatKeyState,
+  revealDirectMessage,
+  revealGroupMessage,
+  subscribeChatKey,
+  syncGroupKeys,
+  unlockChatKey
+} from '../crypto/chatKeySession';
 import { normalizeRoomGameType, roomGameLabel } from '../../../shared/utils/roomGames';
 import {
   isAvatarUrl,
@@ -23,12 +33,36 @@ function formatMessageNotifBody(msg) {
 }
 
 // Hook fitur sosial: teman, chat private, grup, undangan grup, chat grup, avatar S3, dan notifikasi browser
+// Pratinjau pesan terakhir di daftar teman ikut dibuka bila terenkripsi
+function revealFriendPreviews(friends) {
+  return Promise.all(
+    friends.map(async f => {
+      if (!f.lastMessage || Number(f.lastMessage.enc) !== 1) return f;
+      const revealed = await revealDirectMessage(f.lastMessage, f.userId);
+      return { ...f, lastMessage: { ...f.lastMessage, text: revealed.text } };
+    })
+  );
+}
+
+// Pratinjau pesan terakhir tiap grup ikut dibuka bila terenkripsi
+function revealGroupPreviews(groups) {
+  return Promise.all(
+    groups.map(async g => {
+      if (!g.lastMessage || Number(g.lastMessage.enc) !== 1) return g;
+      const revealed = await revealGroupMessage(g.lastMessage);
+      return { ...g, lastMessage: { ...g.lastMessage, text: revealed.text, encState: revealed.encState } };
+    })
+  );
+}
+
 export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCropAvatar }) {
   const [friends, setFriends] = useState([]);
   const [incoming, setIncoming] = useState([]);
   const [outgoing, setOutgoing] = useState([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
   const [unreadDmByFriend, setUnreadDmByFriend] = useState({});
+  // Status kunci chat E2EE di browser (locked, ready, needs-key, dll.)
+  const chatKey = useSyncExternalStore(subscribeChatKey, getChatKeyState);
 
   const [groups, setGroups] = useState([]);
   const [groupInvites, setGroupInvites] = useState([]);
@@ -72,7 +106,9 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.success) {
-      throw new Error(data?.error || 'Permintaan gagal. Periksa koneksi lalu coba lagi.');
+      const err = new Error(data?.error || 'Permintaan gagal. Periksa koneksi lalu coba lagi.');
+      err.status = res.status;
+      throw err;
     }
     return data;
   }, [getToken]);
@@ -90,7 +126,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     const promise = (async () => {
       try {
         const data = await apiFetch('/api/friends');
-        setFriends(Array.isArray(data.friends) ? data.friends : []);
+        setFriends(await revealFriendPreviews(Array.isArray(data.friends) ? data.friends : []));
         setIncoming(Array.isArray(data.incoming) ? data.incoming : []);
         setOutgoing(Array.isArray(data.outgoing) ? data.outgoing : []);
       } catch {
@@ -119,7 +155,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
           apiFetch('/api/groups'),
           apiFetch('/api/group-invites')
         ]);
-        setGroups(Array.isArray(groupsRes.groups) ? groupsRes.groups : []);
+        setGroups(await revealGroupPreviews(Array.isArray(groupsRes.groups) ? groupsRes.groups : []));
         setMediaEnabled(Boolean(groupsRes.mediaEnabled));
         setGroupInvites(Array.isArray(invitesRes.invites) ? invitesRes.invites : []);
       } catch {
@@ -188,7 +224,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
       if (Array.isArray(payload.friends)) setFriends(payload.friends);
       if (Array.isArray(payload.incoming)) setIncoming(payload.incoming);
       if (Array.isArray(payload.outgoing)) setOutgoing(payload.outgoing);
-      if (Array.isArray(payload.groups)) setGroups(payload.groups);
+      if (Array.isArray(payload.groups)) revealGroupPreviews(payload.groups).then(setGroups);
       if (typeof payload.mediaEnabled === 'boolean') setMediaEnabled(payload.mediaEnabled);
       if (Array.isArray(payload.invites)) setGroupInvites(payload.invites);
     };
@@ -227,10 +263,12 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
       });
     };
 
-    const onDmMessage = message => {
-      if (!message?.id) return;
+    const onDmMessage = async rawMessage => {
+      if (!rawMessage?.id) return;
       const myId = userRef.current?.id;
-      const otherId = message.senderId === myId ? message.recipientId : message.senderId;
+      const otherId = rawMessage.senderId === myId ? rawMessage.recipientId : rawMessage.senderId;
+      // Pesan terenkripsi dibuka dulu. Isi plaintext hanya ada di memori browser.
+      const message = await revealDirectMessage(rawMessage, otherId);
 
       setFriends(prev =>
         prev.map(f =>
@@ -270,7 +308,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
 
     const onGroupsChanged = payload => {
       if (payload && Array.isArray(payload.groups)) {
-        setGroups(payload.groups);
+        revealGroupPreviews(payload.groups).then(setGroups);
         if (typeof payload.mediaEnabled === 'boolean') setMediaEnabled(payload.mediaEnabled);
         if (Array.isArray(payload.invites)) setGroupInvites(payload.invites);
       } else {
@@ -290,8 +328,10 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
       });
     };
 
-    const onGroupMessage = message => {
-      if (!message?.groupId) return;
+    const onGroupMessage = async rawMessage => {
+      if (!rawMessage?.groupId) return;
+      // Pesan grup terenkripsi dibuka dulu, sama seperti DM
+      const message = await revealGroupMessage(rawMessage);
       setGroups(prev =>
         prev.map(g => (g.id === message.groupId ? { ...g, lastMessage: message } : g))
       );
@@ -392,6 +432,11 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     };
   }, [socket, loadFriends, loadGroups, emitGroupEvent]);
 
+  // Kunci chat terbuka: daftar teman dimuat ulang agar pratinjau pesan terbaca
+  useEffect(() => {
+    if (chatKey.status === 'ready') loadFriends();
+  }, [chatKey.status, loadFriends]);
+
   // ---------- Aksi Teman & Chat Private ----------
 
   const sendFriendRequest = useCallback(async username => {
@@ -435,8 +480,9 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
       `/api/friends/${encodeURIComponent(friendId)}/messages?${params.toString()}`
     );
     if (typeof data.mediaEnabled === 'boolean') setMediaEnabled(data.mediaEnabled);
+    const messages = Array.isArray(data.messages) ? data.messages : [];
     return {
-      messages: Array.isArray(data.messages) ? data.messages : [],
+      messages: await Promise.all(messages.map(m => revealDirectMessage(m, friendId))),
       hasMore: Boolean(data.hasMore)
     };
   }, [apiFetch]);
@@ -447,12 +493,14 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     if (clean.length > 1000) throw new Error('Pesan maksimal 1000 karakter.');
     const resolvedReplyId =
       replyToId && typeof replyToId === 'object' ? replyToId.replyToId || replyToId.id || null : replyToId;
-    const payload = resolvedReplyId ? { text: clean, replyToId: resolvedReplyId } : { text: clean };
+    // Teks dienkripsi di browser; server hanya menerima ciphertext dan versi kunci
+    const sealed = await encryptDirectText(friendId, clean);
+    const payload = resolvedReplyId ? { ...sealed, replyToId: resolvedReplyId } : sealed;
     const data = await apiFetch(`/api/friends/${encodeURIComponent(friendId)}/messages`, {
       method: 'POST',
       body: JSON.stringify(payload)
     });
-    return data.message;
+    return revealDirectMessage(data.message, friendId);
   }, [apiFetch]);
 
   const sendDirectMedia = useCallback(async (friendId, { file, kind, durationMs, text, replyToId = null }) => {
@@ -611,8 +659,11 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     const data = await apiFetch(
       `/api/groups/${encodeURIComponent(groupId)}/messages?${params.toString()}`
     );
+    // Kunci grup dibuka dan dibagikan ke anggota yang belum punya sebelum pesan dibuka
+    await syncGroupKeys(groupId).catch(() => null);
+    const messages = Array.isArray(data.messages) ? data.messages : [];
     return {
-      messages: Array.isArray(data.messages) ? data.messages : [],
+      messages: await Promise.all(messages.map(m => revealGroupMessage(m))),
       hasMore: Boolean(data.hasMore)
     };
   }, [apiFetch]);
@@ -623,12 +674,24 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     if (clean.length > 1000) throw new Error('Pesan maksimal 1000 karakter.');
     const resolvedReplyId =
       replyToId && typeof replyToId === 'object' ? replyToId.replyToId || replyToId.id || null : replyToId;
-    const payload = resolvedReplyId ? { text: clean, replyToId: resolvedReplyId } : { text: clean };
-    const data = await apiFetch(`/api/groups/${encodeURIComponent(groupId)}/messages`, {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    });
-    return data.message;
+    const send = async () => {
+      // Teks dienkripsi di browser dengan kunci grup versi terbaru
+      const sealed = await encryptGroupText(groupId, clean);
+      const payload = resolvedReplyId ? { ...sealed, replyToId: resolvedReplyId } : sealed;
+      return apiFetch(`/api/groups/${encodeURIComponent(groupId)}/messages`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    };
+    let data;
+    try {
+      data = await send();
+    } catch (err) {
+      // Anggota berubah atau kunci grup diganti orang lain sejak terakhir dibuka: muat ulang kunci lalu kirim sekali lagi
+      if (err.status !== 409) throw err;
+      data = await send();
+    }
+    return revealGroupMessage(data.message);
   }, [apiFetch]);
 
   const sendMedia = useCallback(async (groupId, { file, kind, durationMs, text, replyToId = null }) => {
@@ -708,6 +771,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
       getToken,
       reloadFriends: loadFriends,
       reloadGroups: loadGroups,
+      unlockChat: unlockChatKey,
       sendFriendRequest,
       acceptFriendRequest,
       removeFriend,
@@ -782,6 +846,7 @@ export function useSocial({ socket, authToken, currentUser, onUpdateUser, onCrop
     mediaEnabled,
     groupsLoading,
     roomInvite,
+    chatKey,
     friendBadgeCount: incoming.length + totalUnreadDm,
     groupBadgeCount: groupInvites.length,
     subscribeGroupEvents,

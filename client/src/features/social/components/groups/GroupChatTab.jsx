@@ -7,6 +7,8 @@ import { compressImage, MAX_VOICE_DURATION_MS, startVoiceRecording } from '../me
 import snakesLaddersLogo from '../../../../assets/snakes-ladders-logo.webp';
 import { UserAvatar } from './GroupAvatars';
 import { formatTime } from '../../groupUtils';
+import ChatRoomInviteCard from '../ChatRoomInviteCard';
+import { parseRoomInviteLink } from '../../../../shared/utils/roomInviteLink';
 
 export default function GroupChatTab({ groupId, currentUser, social, onJoinMatch, onViewProfile }) {
   const [messages, setMessages] = useState([]);
@@ -301,6 +303,7 @@ export default function GroupChatTab({ groupId, currentUser, social, onJoinMatch
 
             const isMe = currentUser && msg.sender?.userId === currentUser.id;
             const isHighlighted = highlightedId !== null && String(highlightedId) === String(msg.id);
+            const roomInvite = msg.type === 'text' ? parseRoomInviteLink(msg.text) : null;
 
             if (msg.type === 'match') {
               const matchCode = msg.match?.code;
@@ -430,6 +433,7 @@ export default function GroupChatTab({ groupId, currentUser, social, onJoinMatch
                     )}
 
                     {msg.text && <p className="gmsg__text">{msg.text}</p>}
+                    {roomInvite && <ChatRoomInviteCard invite={roomInvite} onJoin={onJoinMatch} />}
                   </div>
                   <ChatReplyButton
                     senderName={senderLabel}

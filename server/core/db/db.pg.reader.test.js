@@ -39,6 +39,13 @@ async function collectReads(db, economy, ctx, skins) {
       : null;
   }
 
+  // Kunci chat per user dibaca dari state (tanpa membuat kunci baru): harus sama sebelum dan sesudah restart
+  const chatKeys = {};
+  for (const id of ctx.userIds) {
+    const key = db.getChatKeyRow(id);
+    chatKeys[id] = key ? { keyVersion: key.keyVersion, mode: key.mode, publicKey: key.publicKey } : null;
+  }
+
   const tokens = {};
   for (const token of ctx.tokens) {
     tokens[token.slice(0, 8)] = Boolean(db.getUserByToken(token));
@@ -67,6 +74,7 @@ async function collectReads(db, economy, ctx, skins) {
   return {
     engine: db.getStatus().engine,
     users,
+    chatKeys,
     tokens,
     orders,
     leaderboardMemory,
@@ -167,6 +175,7 @@ function loadApi() {
     updateUserAvatar: users.updateUserAvatar,
     updateUserEmail: users.updateUserEmail,
     updateUserProfile: users.updateUserProfile,
+    getChatKeyRow: userId => users.chatKeys.getRow(userId),
     validateEmail: users.validateEmail,
     validatePassword: auth.validatePassword,
     validateUsername: users.validateUsername,

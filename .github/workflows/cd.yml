@@ -1,0 +1,54 @@
+name: CD
+
+# Deploy production saat tag v* (v1.2.3, dst.) di-push. Server production (mini PC di belakang Cloudflare
+# Tunnel) tidak bisa dijangkau dari luar, jadi job deploy jalan di self-hosted runner yang terpasang di
+# server itu sendiri. Runner hanya membuat koneksi keluar ke GitHub. Setup: docs/DEPLOY.md.
+#
+# Yang perlu diatur di GitHub:
+#   - Self-hosted runner di mini PC dengan label "playgo-production".
+#   - Repository variable PROD_APP_DIR: path folder repo aplikasi di server (yang berisi .env).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  # Build dan tes di runner GitHub biasa, bukan di server production.
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    runs-on: [self-hosted, playgo-production]
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Jalankan cd.sh di folder aplikasi
+        env:
+          TAG: ${{ github.ref_name }}
+          APP_DIR: ${{ vars.PROD_APP_DIR }}
+          TOKEN: ${{ github.token }}
+        run: |
+          [ -n "$APP_DIR" ] || { echo "Repository variable PROD_APP_DIR belum diisi."; exit 1; }
+          # Akses git ke repo memakai token job ini (read-only, kedaluwarsa saat job selesai), lewat env
+          # supaya tidak tersimpan di .git/config server.
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+
+          cd "$APP_DIR"
+          git fetch --quiet --tags --force origin
+          # cd.sh diambil dari tag dan dijalankan dari salinan, supaya git checkout di dalamnya tidak
+          # mengganti skrip yang sedang dibaca. cd.sh sendiri memeriksa tag ada di main.
+          git show "refs/tags/$TAG:cd.sh" > .cd.sh.run
+          status=0
+          bash .cd.sh.run "$TAG" || status=$?
+          rm -f .cd.sh.run
+          exit $status

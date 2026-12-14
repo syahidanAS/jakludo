@@ -17,6 +17,7 @@ const bootstrap = require('../../bootstrap/state');
 bootstrap.initLocal();
 const leaderboardApi = () => require('../leaderboard');
 const storage = require('../../core/lib/storage');
+const chatKeyFixture = require('../../testing/chatKeyFixture');
 const engine = require('../ludo/engine');
 
 let url;
@@ -182,10 +183,15 @@ test('chat grup: kirim teks, kompresi foto (WebP) & voice note ke MinIO dengan p
   const { group } = await apiFetch(u.token, 'POST', '/api/groups', { name: 'Grup Media' });
 
   // Kirim pesan teks
-  const txtRes = await apiFetch(u.token, 'POST', `/api/groups/${group.id}/messages`, { text: 'Halo semuanya!' });
+  // Teks grup wajib terenkripsi (tahap 2 E2EE): server menyimpan ciphertext yang dikirim klien
+  const { ciphertext, body } = await chatKeyFixture.encryptedGroupText(apiFetch, u.token, group.id);
+  const txtRes = await apiFetch(u.token, 'POST', `/api/groups/${group.id}/messages`, body);
   assert.equal(txtRes.success, true);
   assert.equal(txtRes.message.type, 'text');
-  assert.equal(txtRes.message.text, 'Halo semuanya!');
+  assert.equal(txtRes.message.enc, 1);
+  assert.equal(txtRes.message.text, ciphertext);
+  const plainRes = await apiFetch(u.token, 'POST', `/api/groups/${group.id}/messages`, { text: 'polos' });
+  assert.equal(plainRes.status, 400, 'teks grup polos ditolak');
 
   // Buat gambar PNG 2400x1200 lalu unggah -> harus dikompresi ke WebP <= 1600px dan diunggah ke MinIO
   const pngBuffer = await sharp({
@@ -383,11 +389,11 @@ test('chat private antar teman, unggah avatar S3 terkompresi, dan event notifika
 
   // 4) Chat private antar teman (teks + foto WebP + realtime dm:message)
   const dmEvent = once(sock2, 'dm:message');
-  const dmTxt = await apiFetch(u1.token, 'POST', `/api/friends/${u2.user.id}/messages`, {
-    text: 'Halo bro, main Ludo yuk!'
-  });
+  const dmSent = await chatKeyFixture.encryptedDmText(route => apiFetch(u1.token, 'GET', route), u2.user.id);
+  const dmTxt = await apiFetch(u1.token, 'POST', `/api/friends/${u2.user.id}/messages`, dmSent.body);
   assert.equal(dmTxt.success, true);
-  assert.equal(dmTxt.message.text, 'Halo bro, main Ludo yuk!');
+  assert.equal(dmTxt.message.enc, 1);
+  assert.equal(dmTxt.message.text, dmSent.ciphertext);
   const receivedDm = await dmEvent;
   assert.equal(receivedDm.id, dmTxt.message.id);
   assert.equal(receivedDm.sender.userId, u1.user.id);

@@ -2440,3 +2440,27 @@ textarea:focus-visible {
   font-size: 11.5px;
   padding: 5px 8px;
 }
+
+/* Peringatan reset password admin: kunci chat pemain ikut hilang (docs/RENCANA-E2EE-CHAT.md) */
+.adm-chat-reset-warning {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 8px;
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+  font-size: 13px;
+}
+
+.adm-chat-reset-warning p {
+  margin: 0;
+}
+
+.adm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-text);
+}

@@ -45,6 +45,7 @@ const leaderboardApi = () => require('../modules/leaderboard');
 const shopApi = () => require('../modules/shop');
 const coreDb = require('../core/db');
 http.createServer = realCreateServer;
+const chatKeyFixture = require('../testing/chatKeyFixture');
 
 const adminSpectator = require('../modules/admin/spectator');
 const social = require('../modules/social/store');
@@ -521,9 +522,16 @@ const FLOWS = {
     assert.equal(started.ok, true, 'snakes:room:start harus berhasil');
     await wait(200);
     // Satu aksi: lempar dadu. Hanya pemain yang sedang giliran yang berhasil, jadi ack yang dicatat
-    // selalu dari pemain itu.
-    const hostRoll = await callAck(hostC, 'snakes:roll', { token: host.token, roomCode });
-    const roll = hostRoll.ok ? hostRoll : await callAck(guestC, 'snakes:roll', { token: guest.token, roomCode });
+    // selalu dari pemain itu. Dadu dikunci ke 2 (petak 0 -> 2, bukan tangga atau ular) supaya event yang
+    // muncul selalu sama; dadu acak 4 memicu tangga di petak 4 dan membuat snapshot berbeda (flaky).
+    snakesEngine.setTestDiceSequence([2]);
+    let roll;
+    try {
+      const hostRoll = await callAck(hostC, 'snakes:roll', { token: host.token, roomCode });
+      roll = hostRoll.ok ? hostRoll : await callAck(guestC, 'snakes:roll', { token: guest.token, roomCode });
+    } finally {
+      snakesEngine.setTestDiceSequence([]);
+    }
     assert.equal(roll.ok, true, 'salah satu pemain harus bisa melempar dadu saat gilirannya');
     record('snakes:roll', roll);
   }
@@ -820,10 +828,9 @@ test('bentuk respons HTTP top-up, toko, ekonomi, sosial, referral, weekly reward
       await call('accept', 'POST', `/api/friends/${player.user.id}/accept`, friend.token)
     );
     record('GET /api/friends', await call('friends', 'GET', '/api/friends', pt));
-    record(
-      'POST /api/friends/:userId/messages',
-      await call('dm send', 'POST', `/api/friends/${friend.user.id}/messages`, pt, { text: 'Halo' })
-    );
+    // Pesan DM wajib terenkripsi (tahap 1 E2EE): body membawa ciphertext dan versi kunci
+    const dmBody = await chatKeyFixture.encryptedDmText(route => call('dm key', 'GET', route, pt), friend.user.id);
+    record('POST /api/friends/:userId/messages', await call('dm send', 'POST', `/api/friends/${friend.user.id}/messages`, pt, dmBody.body));
     record(
       'GET /api/friends/:userId/messages',
       await call('dm list', 'GET', `/api/friends/${friend.user.id}/messages`, pt)

@@ -1,6 +1,7 @@
 // Route referral, profil pemain, dan avatar.
 
 const repo = require('./repository');
+const chatKeys = require('./chatKeys');
 const { asyncRoute } = require('../../core/http/routeHelpers');
 const { requireUser, withKing } = require('./session');
 
@@ -53,9 +54,9 @@ function registerUsersRoutes(api) {
   const handleUpdateProfile = asyncRoute(async (req, res) => {
     const user = requireUser(req, res);
     if (!user) return;
-    const { name, username, email, currentPassword, newPassword } = req.body || {};
-    const result = await repo.updateUserProfile(user.id, { name, username, email, currentPassword, newPassword });
-    if (result.error) return res.status(400).json({ success: false, error: result.error });
+    const { name, username, email, currentPassword, newPassword, chatKey } = req.body || {};
+    const result = await repo.updateUserProfile(user.id, { name, username, email, currentPassword, newPassword, chatKey });
+    if (result.error) return res.status(result.status || 400).json({ success: false, error: result.error });
 
     if (result.user?.name) {
       repo.renameInRooms(user.id, result.user.name);
@@ -63,6 +64,25 @@ function registerUsersRoutes(api) {
 
     res.json({ success: true, user: withKing(result.user) });
   });
+
+  // Kunci chat end-to-end milik sendiri. GET membuat kunci mode server bila belum ada (lihat chatKeys.js).
+  api.get('/chat-keys/me', asyncRoute(async (req, res) => {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const key = await chatKeys.getOwnKeyForClient(user.id);
+    // Mode server menyertakan private key polos: jangan disimpan cache perantara
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, ...key });
+  }));
+
+  api.put('/chat-keys/me', asyncRoute(async (req, res) => {
+    const user = requireUser(req, res);
+    if (!user) return;
+    const body = req.body || {};
+    const result = await chatKeys.saveOwnKey(user.id, body, Number(body.expectedVersion));
+    if (result.error) return res.status(result.status || 400).json({ success: false, error: result.error });
+    res.json({ success: true, keyVersion: result.row.keyVersion, mode: result.row.mode });
+  }));
 
   api.put('/auth/profile', handleUpdateProfile);
   api.patch('/auth/profile', handleUpdateProfile);

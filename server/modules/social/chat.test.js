@@ -24,12 +24,14 @@ process.env.JAKLUDO_DATA_DIR = dataDir;
 process.env.NODE_ENV = 'test';
 
 const { io: ioClient } = require('socket.io-client');
+const fixture = require('../../testing/chatKeyFixture');
 const { server, shutdown } = require('../../index');
 const bootstrap = require('../../bootstrap/state');
 const storage = require('../../core/lib/storage');
 const coreDb = require('../../core/db');
 const social = require('./store');
 const reader = require('./chat.reader');
+const chatKeyFixture = require('../../testing/chatKeyFixture');
 
 // Proses baru untuk tes restart: nyalakan server dari awal, baca snapshot yang sama, tulis ke berkas.
 // Dijalankan lewat node -e supaya tidak ada berkas tambahan yang mengimpor modul server (lihat server/architecture).
@@ -110,6 +112,13 @@ function apiFetch(token, method, route, body) {
   }).then(async r => ({ status: r.status, ...(await r.json()) }));
 }
 
+// Teks grup wajib terenkripsi (tahap 2 E2EE). Isi acak dengan bentuk valid; server tidak membukanya.
+async function sendGroupText(token, groupId, fields = {}) {
+  const { ciphertext, body } = await fixture.encryptedGroupText(apiFetch, token, groupId, fields);
+  const res = await apiFetch(token, 'POST', `/api/groups/${groupId}/messages`, body);
+  return { ...res, ciphertext };
+}
+
 function wavBuffer(pcmDataSize = 1600) {
   const header = Buffer.alloc(44);
   header.write('RIFF', 0);
@@ -172,34 +181,38 @@ test('riwayat DM: kirim, paginasi, pesan terakhir di daftar teman, reply preview
   await wait(40);
 
   // 35 pesan teks bolak-balik. Genap dari Alice, ganjil dari Bob.
+  // Pesan DM wajib terenkripsi: server menyimpan ciphertext apa adanya (isi tes acak, bentuknya valid).
   const dmIds = [];
+  const dmCiphers = [];
   for (let i = 0; i < 35; i++) {
     const sender = i % 2 === 0 ? alice : bob;
     const to = i % 2 === 0 ? bob.user.id : alice.user.id;
-    const res = await apiFetch(sender.token, 'POST', `/api/friends/${to}/messages`, { text: `dm-${i}` });
+    const sent = await chatKeyFixture.encryptedDmText(route => apiFetch(sender.token, 'GET', route), to);
+    const res = await apiFetch(sender.token, 'POST', `/api/friends/${to}/messages`, sent.body);
     assert.equal(res.success, true);
-    assert.equal(res.message.text, `dm-${i}`);
+    assert.equal(res.message.enc, 1);
+    assert.equal(res.message.text, sent.ciphertext);
     dmIds.push(res.message.id);
+    dmCiphers.push(sent.ciphertext);
   }
 
   // Balasan ke pesan yang sudah lama (di luar 30 pesan terakhir). Sender dm-3 adalah Bob.
-  const reply = await apiFetch(alice.token, 'POST', `/api/friends/${bob.user.id}/messages`, {
-    text: 'balas dm-3',
+  const reply = await apiFetch(alice.token, 'POST', `/api/friends/${bob.user.id}/messages`, (await chatKeyFixture.encryptedDmText(route => apiFetch(alice.token, 'GET', route), bob.user.id, {
     replyToId: dmIds[3]
-  });
+  })).body);
   assert.equal(reply.message.replyToId, dmIds[3]);
   assert.equal(reply.message.replyTo.id, dmIds[3]);
   assert.equal(reply.message.replyTo.type, 'text');
   assert.equal(reply.message.replyTo.senderId, bob.user.id);
   assert.equal(reply.message.replyTo.sender.userId, bob.user.id);
-  assert.equal(reply.message.replyTo.text, 'dm-3');
+  assert.equal(reply.message.replyTo.text, dmCiphers[3], 'balasan membawa ciphertext pesan asal');
+  assert.equal(reply.message.replyTo.enc, 1);
   dmIds.push(reply.message.id);
 
   // Balasan ke id yang tidak ada di riwayat diabaikan: replyToId dan replyTo kosong.
-  const orphan = await apiFetch(bob.token, 'POST', `/api/friends/${alice.user.id}/messages`, {
-    text: 'balasan yatim',
+  const orphan = await apiFetch(bob.token, 'POST', `/api/friends/${alice.user.id}/messages`, (await chatKeyFixture.encryptedDmText(route => apiFetch(bob.token, 'GET', route), alice.user.id, {
     replyToId: 'dm_tidak_ada'
-  });
+  })).body);
   assert.equal(orphan.message.replyToId, null);
   assert.equal(orphan.message.replyTo, null);
   dmIds.push(orphan.message.id);
@@ -217,7 +230,8 @@ test('riwayat DM: kirim, paginasi, pesan terakhir di daftar teman, reply preview
 
   // Event socket dm:message harus sama persis dengan respons HTTP.
   const dmEvent = once(sockBob, 'dm:message');
-  const live = await apiFetch(alice.token, 'POST', `/api/friends/${bob.user.id}/messages`, { text: 'realtime dm' });
+  const liveDm = await chatKeyFixture.encryptedDmText(route => apiFetch(alice.token, 'GET', route), bob.user.id);
+  const live = await apiFetch(alice.token, 'POST', `/api/friends/${bob.user.id}/messages`, liveDm.body);
   const received = await dmEvent;
   assert.deepEqual(received, live.message);
   dmIds.push(live.message.id);
@@ -250,9 +264,9 @@ test('riwayat DM: kirim, paginasi, pesan terakhir di daftar teman, reply preview
   // Daftar teman: pesan terakhir berisi bentuk ringkas (id, senderId, type, text, createdAt).
   const friendsAlice = await apiFetch(alice.token, 'GET', '/api/friends');
   const bobRow = friendsAlice.friends.find(f => f.userId === bob.user.id);
-  assert.deepEqual(Object.keys(bobRow.lastMessage).sort(), ['createdAt', 'id', 'senderId', 'text', 'type']);
+  assert.deepEqual(Object.keys(bobRow.lastMessage).sort(), ['createdAt', 'enc', 'encIv', 'id', 'senderId', 'text', 'type']);
   assert.equal(bobRow.lastMessage.id, live.message.id);
-  assert.equal(bobRow.lastMessage.text, 'realtime dm');
+  assert.equal(bobRow.lastMessage.text, liveDm.ciphertext);
   assert.equal(bobRow.lastMessage.senderId, alice.user.id);
 
   // Stream voice note DM: 206 untuk pemain yang berhak, 403 untuk orang luar.
@@ -308,21 +322,26 @@ test('riwayat grup: kirim, paginasi, pesan terakhir dan urutan daftar grup, repl
   await wait(40);
 
   // 35 teks bolak-balik. Genap dari owner, ganjil dari member.
+  const cipherOf = new Map(); // id pesan -> ciphertext yang dikirim
   for (let i = 0; i < 35; i++) {
     const sender = i % 2 === 0 ? owner : member;
-    const res = await apiFetch(sender.token, 'POST', `/api/groups/${groupId}/messages`, { text: `grp-${i}` });
+    const res = await sendGroupText(sender.token, groupId);
     assert.equal(res.success, true);
+    assert.equal(res.message.enc, 1);
+    assert.equal(res.message.text, res.ciphertext, 'server menyimpan ciphertext utuh');
+    cipherOf.set(res.message.id, res.ciphertext);
     grpIds.push(res.message.id);
   }
 
   // Balasan ke pesan lama (sender grp-2 adalah owner).
-  const reply = await apiFetch(member.token, 'POST', `/api/groups/${groupId}/messages`, { text: 'balas grp-2', replyToId: grpIds[4] });
+  const reply = await sendGroupText(member.token, groupId, { replyToId: grpIds[4] });
   assert.equal(reply.message.replyToId, grpIds[4]);
-  assert.equal(reply.message.replyTo.text, 'grp-2');
+  assert.equal(reply.message.replyTo.text, cipherOf.get(grpIds[4]), 'snippet balasan berisi ciphertext pesan asli');
+  assert.equal(reply.message.replyTo.enc, 1);
   assert.equal(reply.message.replyTo.sender.userId, owner.user.id);
   grpIds.push(reply.message.id);
 
-  const orphan = await apiFetch(owner.token, 'POST', `/api/groups/${groupId}/messages`, { text: 'yatim', replyToId: 'msg_tidak_ada' });
+  const orphan = await sendGroupText(owner.token, groupId, { replyToId: 'msg_tidak_ada' });
   assert.equal(orphan.message.replyTo, null);
   grpIds.push(orphan.message.id);
 
@@ -337,7 +356,7 @@ test('riwayat grup: kirim, paginasi, pesan terakhir dan urutan daftar grup, repl
 
   // Event group:message ke anggota yang sedang di room grup: sama dengan respons HTTP.
   const grpEvent = once(sockMember, 'group:message');
-  const live = await apiFetch(owner.token, 'POST', `/api/groups/${groupId}/messages`, { text: 'realtime grup' });
+  const live = await sendGroupText(owner.token, groupId);
   const received = await grpEvent;
   assert.deepEqual(received, live.message);
   grpIds.push(live.message.id);
@@ -371,7 +390,7 @@ test('riwayat grup: kirim, paginasi, pesan terakhir dan urutan daftar grup, repl
   assert.match(g2.groups[0].lastMessage.text, /dibuat oleh/);
 
   // Pesan baru di grup pertama: grup itu kembali ke atas.
-  const back = await apiFetch(member.token, 'POST', `/api/groups/${groupId}/messages`, { text: 'balik ke grup satu' });
+  const back = await sendGroupText(member.token, groupId);
   assert.equal(back.success, true);
   const g3 = await apiFetch(owner.token, 'GET', '/api/groups');
   assert.deepEqual(g3.groups.map(g => g.id), [groupId, groupTwoId]);

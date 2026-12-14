@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Modal from '../../shared/components/Modal';
 import Icon from '../../shared/components/Icon';
 import { sound } from '../../shared/audio/sound';
+import { startChatKeys } from '../social/crypto/chatKeySession';
 
 function GoogleIcon({ size = 20 }) {
   return (
@@ -513,6 +514,8 @@ export default function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         setResendFeedback({ type: '', text: '' });
         return;
       }
+      // Kunci chat dibuka dengan password yang baru diketik (tidak disimpan). Tidak ditunggu agar login tidak tertahan.
+      startChatKeys({ userId: data.user.id, token: data.token, password });
       onLoginSuccess(data.user, data.token, isRegister || Boolean(data.isNewUser));
     } catch (err) {
       if (err.data?.requiresEmailVerification) {
