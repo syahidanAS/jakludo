@@ -103,7 +103,11 @@ function load(env = process.env) {
       lobbyExpireMs: toNum(env.CHESS_LOBBY_EXPIRE_MS, 5 * 60 * 1000),
       eloKFactor: toNum(env.CHESS_ELO_K_FACTOR, 32)
     },
-    shop: { monthlyItemPurchaseLimit: Math.max(1, Number(env.MONTHLY_ITEM_PURCHASE_LIMIT) || 10) },
+    shop: {
+      // 'false' = batas pembelian bulanan dimatikan (pembelian tetap dicatat)
+      monthlyItemPurchaseLimitEnabled: env.MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED !== 'false',
+      monthlyItemPurchaseLimit: Math.max(1, Number(env.MONTHLY_ITEM_PURCHASE_LIMIT) || 10)
+    },
     s3: {
       presignTtlSec: toNum(env.S3_PRESIGN_TTL_SEC, 600),
       // Setelan klien S3, atau null bila endpoint/kredensial belum lengkap

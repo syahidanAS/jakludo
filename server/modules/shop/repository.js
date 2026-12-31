@@ -11,6 +11,8 @@ const appConfig = require('../../core/config');
 // Batas pembelian item toko per pemain, per item, per bulan (WIB) agar unsur pay-to-win terkendali.
 // Skin kosmetik tidak termasuk (dibeli lewat jalur ekonomi terpisah).
 const MONTHLY_ITEM_PURCHASE_LIMIT = appConfig.shop.monthlyItemPurchaseLimit;
+// Dimatikan lewat MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED=false: pembelian tetap dicatat, hanya tidak dibatasi.
+const MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED = appConfig.shop.monthlyItemPurchaseLimitEnabled;
 
 // Pesan untuk pemain bila penulisan pembelian ke database gagal (pesan asli hanya masuk log server)
 const PURCHASE_FAILED_MESSAGE = 'Pembelian gagal diproses, coba lagi sebentar lagi.';
@@ -236,7 +238,7 @@ function purchaseItem({ userId, itemId }) {
     const limitMsg = `Batas pembelian ${item.name} bulan ini sudah tercapai (${MONTHLY_ITEM_PURCHASE_LIMIT}x per bulan). Coba lagi bulan depan.`;
     const now = Date.now();
     const period = monthWib(now);
-    if (getMonthlyPurchaseCount(user.id, itemId, now) >= MONTHLY_ITEM_PURCHASE_LIMIT) {
+    if (MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED && getMonthlyPurchaseCount(user.id, itemId, now) >= MONTHLY_ITEM_PURCHASE_LIMIT) {
       return { error: limitMsg, limitReached: true };
     }
 
@@ -259,9 +261,9 @@ function purchaseItem({ userId, itemId }) {
              VALUES ($1, $2, $3, 1, $5)
              ON CONFLICT (user_id, item_id, period) DO UPDATE
                SET count = item_purchase_monthly.count + 1, updated_at = EXCLUDED.updated_at
-               WHERE item_purchase_monthly.count < $4
+               WHERE NOT $6::boolean OR item_purchase_monthly.count < $4
              RETURNING count`,
-            [user.id, itemId, period, MONTHLY_ITEM_PURCHASE_LIMIT, now]
+            [user.id, itemId, period, MONTHLY_ITEM_PURCHASE_LIMIT, now, MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED]
           );
           if (quotaRes.rowCount === 0) {
             const limitErr = new Error(limitMsg);
@@ -422,6 +424,7 @@ const stateSlice = {
 
 module.exports = {
   MONTHLY_ITEM_PURCHASE_LIMIT,
+  MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED,
   bindUsers,
   stateSlice,
   getUserItems,

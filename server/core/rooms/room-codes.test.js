@@ -13,8 +13,9 @@ const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jakludo-room-codes-'));
 process.env.JAKLUDO_DATA_DIR = dataDir;
 process.env.NODE_ENV = 'test';
 process.env.REGISTER_RATE_LIMIT = '200';
-// Lobi chess dibuat kedaluwarsa cepat. Harus diset sebelum engine dimuat.
-process.env.CHESS_LOBBY_EXPIRE_MS = '60';
+// Lobi chess dibuat kedaluwarsa cepat. Harus diset sebelum engine dimuat. Jangan terlalu kecil: tes lain
+// butuh lobi Chess tetap hidup selama membuat room lain, dan CI bisa lambat.
+process.env.CHESS_LOBBY_EXPIRE_MS = '1000';
 
 const { io: ioClient } = require('socket.io-client');
 const { server, shutdown } = require('../../index');
@@ -225,8 +226,8 @@ test('kode dilepas saat lobi kedaluwarsa: Chess dan Ular Tangga', async () => {
 
   const chessRoom = await createChess(host.token);
   assert.equal(registry.gameOf(chessRoom.code), 'chess');
-  // Lobi Chess kedaluwarsa setelah CHESS_LOBBY_EXPIRE_MS (60 ms)
-  await sleep(300);
+  // Lobi Chess kedaluwarsa setelah CHESS_LOBBY_EXPIRE_MS (1000 ms)
+  await sleep(1500);
   assert.equal(chessEngine.chessRooms.has(chessRoom.code), false);
   assert.equal(registry.has(chessRoom.code), false);
 

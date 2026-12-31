@@ -65,7 +65,8 @@ users.bindDeps({
     getUserItems: shop.getUserItems,
     getMonthlyPurchases: shop.getMonthlyPurchases,
     forgetUser: shop.forgetUser,
-    monthlyLimit: shop.MONTHLY_ITEM_PURCHASE_LIMIT
+    // 0 = tanpa batas: klien tidak menampilkan kuota dan tidak mengunci tombol beli
+    monthlyLimit: shop.MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED ? shop.MONTHLY_ITEM_PURCHASE_LIMIT : 0
   },
   payments: { forgetUser: payments.forgetUser },
   sessions: {

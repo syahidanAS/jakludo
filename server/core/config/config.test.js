@@ -31,6 +31,7 @@ test('default dengan env kosong', () => {
   assert.equal(cfg.snakes.maxPlayers, 4);
   assert.equal(cfg.chess.eloKFactor, 32);
   assert.equal(cfg.shop.monthlyItemPurchaseLimit, 10);
+  assert.equal(cfg.shop.monthlyItemPurchaseLimitEnabled, true);
   assert.equal(cfg.s3.presignTtlSec, 600);
   assert.equal(cfg.s3.settings, null);
   assert.equal(cfg.recaptcha.minScore, 0.5);
@@ -103,6 +104,7 @@ test('parsing utama dari env', () => {
   assert.equal(cfg.snakes.maxPlayers, 2);
   assert.equal(cfg.shop.monthlyItemPurchaseLimit, 10, '0 memakai default');
   assert.equal(load({ MONTHLY_ITEM_PURCHASE_LIMIT: '-5' }).shop.monthlyItemPurchaseLimit, 1);
+  assert.equal(load({ MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED: 'false' }).shop.monthlyItemPurchaseLimitEnabled, false);
   assert.equal(cfg.recaptcha.secretKey, 'secret');
   assert.equal(cfg.recaptcha.minScore, 0.5, 'NaN memakai default');
   assert.equal(cfg.recaptcha.isConfigured, true);

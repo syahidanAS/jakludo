@@ -17,6 +17,7 @@ module.exports = {
   bindUsers: repo.bindUsers,
   stateSlice: repo.stateSlice,
   MONTHLY_ITEM_PURCHASE_LIMIT: repo.MONTHLY_ITEM_PURCHASE_LIMIT,
+  MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED: repo.MONTHLY_ITEM_PURCHASE_LIMIT_ENABLED,
 
   // Stok, pembelian, dan konsumsi item
   getUserItems: repo.getUserItems,
